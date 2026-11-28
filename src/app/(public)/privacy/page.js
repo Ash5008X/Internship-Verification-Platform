@@ -1,3 +1,11 @@
+import { publicPageMetadata } from "@/lib/seo";
+
+export const metadata = publicPageMetadata(
+  "Privacy Policy | InternCheck",
+  "Understand what personal information InternCheck collects, how it is used and stored, and how privacy-related requests are handled.",
+  "/privacy"
+);
+
 import PublicPage from "@/components/public/PublicPage";
 
 const sections = [

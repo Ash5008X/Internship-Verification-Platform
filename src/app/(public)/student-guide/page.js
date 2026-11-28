@@ -1,3 +1,11 @@
+import { publicPageMetadata } from "@/lib/seo";
+
+export const metadata = publicPageMetadata(
+  "Student Guide | InternCheck",
+  "Learn how to evaluate internship opportunities, understand verification and risk indicators, and use InternCheck more safely.",
+  "/student-guide"
+);
+
 import PublicPage from "@/components/public/PublicPage";
 
 const sections = [

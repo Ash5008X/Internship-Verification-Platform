@@ -1,3 +1,11 @@
+import { publicPageMetadata } from "@/lib/seo";
+
+export const metadata = publicPageMetadata(
+  "Recruiter Guide | InternCheck",
+  "Learn how recruiters can submit clear, accurate internship opportunities and provide students with transparent listing information.",
+  "/recruiter-guide"
+);
+
 import PublicPage from "@/components/public/PublicPage";
 
 const sections = [

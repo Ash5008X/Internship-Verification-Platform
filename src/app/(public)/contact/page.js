@@ -1,3 +1,11 @@
+import { publicPageMetadata } from "@/lib/seo";
+
+export const metadata = publicPageMetadata(
+  "Contact InternCheck",
+  "Contact InternCheck about platform questions, partnerships, privacy matters or general enquiries. Find the right way to reach the team.",
+  "/contact"
+);
+
 import PublicPage from "@/components/public/PublicPage";
 
 import PublicForm from "@/components/public/PublicForm";

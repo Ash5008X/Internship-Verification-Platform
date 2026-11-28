@@ -1,3 +1,11 @@
+import { publicPageMetadata } from "@/lib/seo";
+
+export const metadata = publicPageMetadata(
+  "Terms & Conditions | InternCheck",
+  "Read the terms, responsibilities and limitations that govern access to and use of the InternCheck platform.",
+  "/terms"
+);
+
 import PublicPage from "@/components/public/PublicPage";
 
 const sections = [

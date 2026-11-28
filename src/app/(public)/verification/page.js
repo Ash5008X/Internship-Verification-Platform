@@ -1,3 +1,11 @@
+import { publicPageMetadata } from "@/lib/seo";
+
+export const metadata = publicPageMetadata(
+  "InternCheck Verification Protocol",
+  "Understand the information sources, automated checks, risk outcomes and limitations behind InternCheck internship assessments.",
+  "/verification"
+);
+
 import PublicPage from "@/components/public/PublicPage";
 
 const sections = [

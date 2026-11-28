@@ -1,3 +1,11 @@
+import { publicPageMetadata } from "@/lib/seo";
+
+export const metadata = publicPageMetadata(
+  "Report an Internship Listing | InternCheck",
+  "Report suspicious, misleading, duplicate or problematic internship listings so they can be reviewed by the InternCheck team.",
+  "/report-listing"
+);
+
 import PublicPage from "@/components/public/PublicPage";
 
 import PublicForm from "@/components/public/PublicForm";

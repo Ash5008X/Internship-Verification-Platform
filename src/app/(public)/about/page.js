@@ -1,3 +1,11 @@
+import { publicPageMetadata } from "@/lib/seo";
+
+export const metadata = publicPageMetadata(
+  "About InternCheck | Our Mission & Approach",
+  "Learn how InternCheck helps students assess internship opportunities through listing information, verification indicators, risk signals and student experiences.",
+  "/about"
+);
+
 import PublicPage from "@/components/public/PublicPage";
 
 const sections = [

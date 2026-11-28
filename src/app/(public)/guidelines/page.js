@@ -1,3 +1,11 @@
+import { publicPageMetadata } from "@/lib/seo";
+
+export const metadata = publicPageMetadata(
+  "Community Guidelines | InternCheck",
+  "Review the standards for students, recruiters and contributors using InternCheck, including expectations for accurate and respectful information.",
+  "/guidelines"
+);
+
 import PublicPage from "@/components/public/PublicPage";
 
 const sections = [

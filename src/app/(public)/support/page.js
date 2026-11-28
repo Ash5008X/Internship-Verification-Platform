@@ -1,3 +1,11 @@
+import { publicPageMetadata } from "@/lib/seo";
+
+export const metadata = publicPageMetadata(
+  "Technical Support | InternCheck",
+  "Get help with your InternCheck account, applications, verification concerns, privacy requests or technical problems.",
+  "/support"
+);
+
 import PublicPage from "@/components/public/PublicPage";
 
 import PublicForm from "@/components/public/PublicForm";

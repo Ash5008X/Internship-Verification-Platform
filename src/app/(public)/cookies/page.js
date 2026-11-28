@@ -1,3 +1,11 @@
+import { publicPageMetadata } from "@/lib/seo";
+
+export const metadata = publicPageMetadata(
+  "Cookie Policy | InternCheck",
+  "Read how InternCheck uses cookies, browser storage and similar technologies, and understand the choices available to visitors.",
+  "/cookies"
+);
+
 import PublicPage from "@/components/public/PublicPage";
 
 const sections = [

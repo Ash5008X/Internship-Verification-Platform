@@ -1,3 +1,5 @@
+export const metadata = { robots: { index: false, follow: false } };
+
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
 import StudentWorkspaceLayout from "@/components/shared/StudentWorkspaceLayout";

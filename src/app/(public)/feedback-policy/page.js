@@ -1,3 +1,11 @@
+import { publicPageMetadata } from "@/lib/seo";
+
+export const metadata = publicPageMetadata(
+  "Feedback Policy | InternCheck",
+  "Learn how InternCheck handles student experiences, feedback quality, moderation and reports about internship listings.",
+  "/feedback-policy"
+);
+
 import PublicPage from "@/components/public/PublicPage";
 
 const sections = [

@@ -7,6 +7,7 @@ import {
 } from "next/font/google";
 
 import "./globals.css";
+import { metadataBase } from "@/lib/seo";
 
 const manrope = Manrope({
   variable: "--font-manrope",
@@ -39,6 +40,8 @@ const ibmPlexMono = IBM_Plex_Mono({
 });
 
 export const metadata = {
+  metadataBase,
+  alternates: { canonical: "/" },
   title: "InternCheck — Student Internship Discovery & Verification",
   description:
     "Discover. Verify. Match. Apply. Track. Verified internships for students.",

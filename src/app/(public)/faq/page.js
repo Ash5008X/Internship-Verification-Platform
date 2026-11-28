@@ -1,3 +1,11 @@
+import { publicPageMetadata } from "@/lib/seo";
+
+export const metadata = publicPageMetadata(
+  "InternCheck FAQs | Internship Verification & Safety",
+  "Find answers about internship verification, recruiter listings, suspicious fees, account deletion and using InternCheck safely.",
+  "/faq"
+);
+
 import PublicPage from "@/components/public/PublicPage";
 
 const sections = [
