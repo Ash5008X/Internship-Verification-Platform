@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { enforceRateLimit, rateLimitResponse } from "@/lib/security/rateLimit";
 import { sendPublicFormEmail } from "@/lib/email/sendPublicFormEmail";
 
 export const runtime = "nodejs";
@@ -8,6 +9,12 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function POST(request) {
     try {
+    const rate = await enforceRateLimit(request, {
+        key: "public-mail",
+        limit: 5,
+        windowMs: 3600000,
+    });
+    if (!rate.allowed) return rateLimitResponse(NextResponse, rate.retryAfter);
         const body = await request.json();
         const kind = String(body?.kind || "");
         const name = String(body?.name || "").trim();

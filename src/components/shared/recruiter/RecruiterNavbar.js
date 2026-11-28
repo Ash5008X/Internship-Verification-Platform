@@ -371,8 +371,14 @@ export default function RecruiterNavbar({
               <Avatar
                 name={recruiterName}
                 initials={recruiterInitial}
+                src={
+                  recruiter?.avatarUrl ||
+                  recruiter?.profile?.avatarUrl ||
+                  recruiter?.user?.avatarUrl
+                }
                 size="sm"
                 variant="brand"
+                className="rounded-full"
               />
 
               <div className="hidden sm:flex flex-col text-left">

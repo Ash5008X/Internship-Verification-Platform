@@ -37,6 +37,12 @@ const userSchema = new mongoose.Schema(
             trim: true,
             default: null,
         },
+        avatarPublicId: {
+            type: String,
+            trim: true,
+            default: null,
+            select: false,
+        },
 
         profile: {
             college: { type: String, trim: true, maxlength: 200 },

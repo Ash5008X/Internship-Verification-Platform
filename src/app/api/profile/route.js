@@ -31,6 +31,7 @@ export async function GET() {
                 name: user.name || "",
                 email: user.email || "",
                 isEmailVerified: Boolean(user.isEmailVerified),
+                status: user.status || "pending_verification",
                 avatarUrl: user.avatarUrl || null,
                 profile: {
                     college: user.profile?.college || "",
@@ -203,6 +204,8 @@ export async function PATCH(request) {
                 id: updatedUser._id,
                 name: updatedUser.name || "",
                 email: updatedUser.email || "",
+                isEmailVerified: Boolean(updatedUser.isEmailVerified),
+                status: updatedUser.status || "pending_verification",
                 avatarUrl: updatedUser.avatarUrl || null,
                 profile: {
                     college: updatedUser.profile?.college || "",

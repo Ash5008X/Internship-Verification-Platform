@@ -398,8 +398,14 @@ const studentInitial = studentName.trim().charAt(0).toUpperCase() || "S";
               <Avatar
                 name={studentName}
                 initials={studentInitial}
+                src={
+                  student?.avatarUrl ||
+                  student?.profile?.avatarUrl ||
+                  student?.user?.avatarUrl
+                }
                 size="sm"
                 variant="brand"
+                className="rounded-full"
               />
 
               <div className="hidden sm:flex flex-col text-left">

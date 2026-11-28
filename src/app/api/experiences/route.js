@@ -1,3 +1,4 @@
+import { enforceRateLimit, rateLimitResponse } from "@/lib/security/rateLimit";
 
 import { NextResponse } from "next/server";
 import { connectDB } from "@/config/db";
@@ -6,6 +7,13 @@ import Company from "@/models/Company";
 
 export async function GET(request) {
     try {
+        const rate = await enforceRateLimit(request, {
+            key: "public-experiences",
+            limit: 60,
+            windowMs: 60000,
+        });
+        if (!rate.allowed) return rateLimitResponse(NextResponse, rate.retryAfter);
+
         await connectDB();
 
         const { searchParams } = new URL(request.url);

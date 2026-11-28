@@ -1,7 +1,8 @@
 
+import { enforceRateLimit, rateLimitResponse } from "@/lib/security/rateLimit";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { randomInt, createHash } from "crypto";
+import { randomInt, createHmac } from "crypto";
 
 import { connectDB } from "@/config/db";
 import User from "@/models/User";
@@ -18,13 +19,19 @@ const RATE_LIMIT_WINDOW = 60 * 60 * 1000;
 const MAX_SENDS_PER_HOUR = 5;
 
 function hashOTP(otp) {
-    return createHash("sha256")
+    return createHmac("sha256", process.env.OTP_HASH_SECRET || process.env.JWT_SECRET)
         .update(otp)
         .digest("hex");
 }
 
-export async function POST() {
+export async function POST(request) {
     try {
+    const rate = await enforceRateLimit(request, {
+        key: "send-otp",
+        limit: 5,
+        windowMs: 3600000,
+    });
+    if (!rate.allowed) return rateLimitResponse(NextResponse, rate.retryAfter);
         // 1. Authenticate the current user
         const cookieStore = await cookies();
         const token = cookieStore.get("interncheck_token")?.value;

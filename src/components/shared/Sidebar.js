@@ -158,8 +158,14 @@ export default function Sidebar({
             <Avatar
               name={studentName}
               initials={student?.avatarText || "ST"}
+              src={
+                student?.avatarUrl ||
+                student?.profile?.avatarUrl ||
+                student?.user?.avatarUrl
+              }
               size="sm"
               variant="brand"
+              className="rounded-full"
             />
 
             <div className="min-w-0 flex-1">

@@ -21,6 +21,10 @@ export default function RecruiterSidebar({
       recruiter?.jobTitle ||
       recruiter?.recruiterProfile?.jobTitle ||
       "",
+    avatarUrl:
+      recruiter?.avatarUrl ||
+      recruiter?.profile?.avatarUrl ||
+      "",
   });
 
   useEffect(() => {
@@ -37,6 +41,11 @@ export default function RecruiterSidebar({
           setProfileDetails({
             companyName: result.data.company?.name || "",
             jobTitle: result.data.recruiter?.jobTitle || "",
+            avatarUrl:
+              result.data.recruiter?.avatarUrl ||
+              recruiter?.avatarUrl ||
+              recruiter?.profile?.avatarUrl ||
+              "",
           });
         }
       } catch (error) {
@@ -199,8 +208,14 @@ const jobTitle =
             <Avatar
               name={recruiterName}
               initials={recruiter?.avatarText || "RC"}
+              src={
+                profileDetails.avatarUrl ||
+                recruiter?.avatarUrl ||
+                recruiter?.profile?.avatarUrl
+              }
               size="sm"
               variant="brand"
+              className="rounded-full"
             />
 
             <div className="min-w-0 flex-1">

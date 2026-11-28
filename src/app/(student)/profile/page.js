@@ -10,6 +10,7 @@ const EMPTY_PROFILE = {
   name: "",
   email: "",
   isEmailVerified: false,
+  status: "pending_verification",
   avatarUrl: null,
   college: "",
   degree: "",
@@ -82,6 +83,15 @@ export default function StudentProfilePage() {
   const [cvError, setCvError] = useState("");
   const [cvSuccess, setCvSuccess] = useState("");
 
+  const [avatarUploading, setAvatarUploading] = useState(false);
+  const [avatarError, setAvatarError] = useState("");
+  const [avatarSuccess, setAvatarSuccess] = useState("");
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [deletePassword, setDeletePassword] = useState("");
+  const [deleteError, setDeleteError] = useState("");
+  const [deletingAccount, setDeletingAccount] = useState(false);
+
+  const avatarInputRef = useRef(null);
   const fileInputRef = useRef(null);
 
   const loadProfile = useCallback(async () => {
@@ -108,6 +118,7 @@ export default function StudentProfilePage() {
         name: user.name || "",
         email: user.email || "",
         isEmailVerified: Boolean(user.isEmailVerified),
+        status: user.status || "pending_verification",
         avatarUrl: user.avatarUrl || null,
         college: userProfile.college || "",
         degree: userProfile.degree || "",
@@ -269,6 +280,78 @@ export default function StudentProfilePage() {
     }
   }
 
+  async function handleAvatarChange(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+    if (!allowedTypes.includes(file.type)) {
+      setAvatarError("Choose a JPG, PNG or WebP image.");
+      event.target.value = "";
+      return;
+    }
+    if (file.size < 1 || file.size > 2 * 1024 * 1024) {
+      setAvatarError("Your profile photo must be smaller than 2 MB.");
+      event.target.value = "";
+      return;
+    }
+
+    setAvatarUploading(true);
+    setAvatarError("");
+    setAvatarSuccess("");
+
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const response = await fetch("/api/profile/avatar", {
+        method: "POST",
+        credentials: "include",
+        body: formData,
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Profile photo upload failed.");
+      }
+
+      const nextProfile = { ...profile, avatarUrl: result.data.avatarUrl };
+      setProfile(nextProfile);
+      setOriginalProfile((previous) => ({ ...previous, avatarUrl: result.data.avatarUrl }));
+      setAvatarSuccess("Profile photo updated.");
+    } catch (err) {
+      setAvatarError(err.message || "Unable to upload your profile photo.");
+    } finally {
+      setAvatarUploading(false);
+      event.target.value = "";
+    }
+  }
+
+  async function handleDeleteAccount(event) {
+    event.preventDefault();
+    setDeleteError("");
+    if (!deletePassword) {
+      setDeleteError("Enter your password to continue.");
+      return;
+    }
+
+    setDeletingAccount(true);
+    try {
+      const response = await fetch("/api/profile/delete", {
+        method: "DELETE",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: deletePassword }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Unable to delete your account.");
+      }
+      window.location.assign("/login?accountDeleted=true");
+    } catch (err) {
+      setDeleteError(err.message || "Unable to delete your account.");
+      setDeletingAccount(false);
+    }
+  }
+
   async function handleSave() {
     setSaving(true);
     setError("");
@@ -308,6 +391,7 @@ export default function StudentProfilePage() {
         name: user.name || "",
         email: user.email || "",
         isEmailVerified: Boolean(user.isEmailVerified),
+        status: user.status || "pending_verification",
         avatarUrl: user.avatarUrl || null,
         college: userProfile.college || "",
         degree: userProfile.degree || "",
@@ -382,17 +466,30 @@ export default function StudentProfilePage() {
             </div>
 
             {!isEditing ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setIsEditing(true);
-                  setSaved(false);
-                  setError("");
-                }}
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-white font-ui text-xs font-bold hover:opacity-90 transition-opacity"
-              >
-                Edit Profile
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsEditing(true);
+                    setSaved(false);
+                    setError("");
+                  }}
+                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-white font-ui text-xs font-bold hover:opacity-90 transition-opacity"
+                >
+                  Edit Profile
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDeleteDialogOpen(true);
+                    setDeletePassword("");
+                    setDeleteError("");
+                  }}
+                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl border border-red-200 bg-red-50 text-red-700 font-ui text-xs font-bold hover:bg-red-100 transition-colors"
+                >
+                  Delete Account
+                </button>
+              </div>
             ) : (
               <div className="flex gap-2">
                 <button
@@ -440,7 +537,32 @@ export default function StudentProfilePage() {
           description="Your identity and contact information."
         >
           <div className="flex items-center gap-4 pb-5 mb-5 border-b border-border">
-            <Avatar name={profile.name} avatarUrl={profile.avatarUrl} />
+            <div className="relative h-20 w-20 shrink-0">
+              <Avatar name={profile.name} avatarUrl={profile.avatarUrl} />
+              <input
+                ref={avatarInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="hidden"
+                onChange={handleAvatarChange}
+              />
+              <button
+                type="button"
+                aria-label="Upload profile photo"
+                title="Upload profile photo"
+                disabled={avatarUploading}
+                onClick={() => avatarInputRef.current?.click()}
+                className="absolute -bottom-1 -right-1 flex h-8 w-8 items-center justify-center rounded-full border-2 border-background bg-primary text-white shadow-md transition hover:opacity-90 disabled:opacity-60"
+              >
+                {avatarUploading ? (
+                  <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                ) : (
+                  <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                    <path d="m14 5 5 5M4 20l4.2-.8L19 8.4a2.1 2.1 0 0 0-3-3L5.2 16.2 4 20Z" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                )}
+              </button>
+            </div>
 
             <div className="min-w-0">
               <h3 className="font-display text-lg font-bold text-text">
@@ -452,13 +574,22 @@ export default function StudentProfilePage() {
               <p className="font-ui text-xs text-text-secondary mt-1 break-all">
                 {profile.email}
               </p>
-              <EmailVerification
-                email={profile.email}
-                isVerified={profile.isEmailVerified}
-                onVerified={() => setProfile((previous) => ({ ...previous, isEmailVerified: true }))}
-              />
+              {profile.status !== "active" && (
+                <EmailVerification
+                  email={profile.email}
+                  isVerified={profile.isEmailVerified}
+                  onVerified={() => setProfile((previous) => ({ ...previous, isEmailVerified: true }))}
+                />
+              )}
             </div>
           </div>
+
+          {(avatarError || avatarSuccess) && (
+            <div className="mb-4" aria-live="polite">
+              {avatarError && <p className="text-xs text-red-700">{avatarError}</p>}
+              {avatarSuccess && <p className="text-xs text-emerald-700">{avatarSuccess}</p>}
+            </div>
+          )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <FormField variant="student" label="Full Name" {...inputProps("name")} />
@@ -699,6 +830,48 @@ export default function StudentProfilePage() {
           </div>
         </ProfileSection>
       </div>
+
+      {deleteDialogOpen && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 px-4 py-6"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && !deletingAccount) setDeleteDialogOpen(false);
+          }}
+        >
+          <section role="dialog" aria-modal="true" aria-labelledby="delete-account-title" className="w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-2xl">
+            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-red-100 text-red-700">
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14M10 11v5m4-5v5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </div>
+            <h2 id="delete-account-title" className="font-display text-xl font-semibold text-text">Delete your account?</h2>
+            <p className="mt-2 text-sm leading-6 text-text-secondary">
+              This permanently deletes your profile, saved internships, CV records and uploaded CV files, notifications, email-verification data, submitted experiences and reports. Your internship applications will be retained, but their CV references will be removed.
+            </p>
+            <p className="mt-3 text-sm font-semibold text-red-700">This action cannot be undone.</p>
+            <form onSubmit={handleDeleteAccount} className="mt-5 space-y-3">
+              <label htmlFor="delete-account-password" className="block text-xs font-bold text-text-secondary">Enter your current password to confirm</label>
+              <input
+                id="delete-account-password"
+                type="password"
+                autoComplete="current-password"
+                value={deletePassword}
+                onChange={(event) => setDeletePassword(event.target.value)}
+                disabled={deletingAccount}
+                required
+                className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-text outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:opacity-60"
+                placeholder="Your password"
+              />
+              {deleteError && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">{deleteError}</p>}
+              <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
+                <button type="button" onClick={() => setDeleteDialogOpen(false)} disabled={deletingAccount} className="rounded-xl border border-border px-4 py-2.5 text-xs font-bold text-text-secondary hover:bg-surface-alt disabled:opacity-50">Cancel</button>
+                <button type="submit" disabled={deletingAccount || !deletePassword} className="rounded-xl bg-red-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60">{deletingAccount ? "Deleting account..." : "Permanently Delete"}</button>
+              </div>
+            </form>
+          </section>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,4 +1,5 @@
 
+import { enforceRateLimit, rateLimitResponse } from "@/lib/security/rateLimit";
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { connectDB } from "@/config/db";
@@ -11,6 +12,12 @@ import { loginSchema } from "@/lib/validations/auth";
 
 export async function POST(request) {
     try {
+    const rate = await enforceRateLimit(request, {
+        key: "login",
+        limit: 10,
+        windowMs: 900000,
+    });
+    if (!rate.allowed) return rateLimitResponse(NextResponse, rate.retryAfter);
         let body;
 
         try {

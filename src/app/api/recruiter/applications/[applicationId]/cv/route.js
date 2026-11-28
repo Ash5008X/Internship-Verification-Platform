@@ -64,7 +64,7 @@ export async function GET(request, { params }) {
             .populate({
                 path: "cvId",
                 select:
-                    "file.originalName file.mimeType file.storageProvider file.fileKey",
+                    "userId file.originalName file.mimeType file.storageProvider file.fileKey",
             })
             .lean();
 
@@ -85,7 +85,8 @@ export async function GET(request, { params }) {
             !snapshotPublicId ||
             !cv ||
             cv.file?.storageProvider !== "cloudinary" ||
-            cv.file?.fileKey !== snapshotPublicId
+            cv.file?.fileKey !== snapshotPublicId ||
+            String(cv.userId) !== String(application.userId)
         ) {
             return NextResponse.json(
                 {

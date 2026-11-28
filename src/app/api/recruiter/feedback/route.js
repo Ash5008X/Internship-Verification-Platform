@@ -1,3 +1,4 @@
+import { enforceRateLimit, rateLimitResponse } from "@/lib/security/rateLimit";
 
 import { NextResponse } from "next/server";
 
@@ -60,6 +61,13 @@ function serializeExperience(item) {
 
 export async function GET(request) {
     try {
+        const rate = await enforceRateLimit(request, {
+            key: "recruiter-feedback",
+            limit: 60,
+            windowMs: 60000,
+        });
+        if (!rate.allowed) return rateLimitResponse(NextResponse, rate.retryAfter);
+
         const { user, error } = await requireRecruiter();
 
         if (error) {

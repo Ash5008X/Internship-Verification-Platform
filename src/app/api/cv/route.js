@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { enforceRateLimit, rateLimitResponse } from "@/lib/security/rateLimit";
 import { randomUUID } from "crypto";
 
 import { connectDB } from "@/config/db";
@@ -95,6 +96,12 @@ export async function POST(request) {
     let uploadedPublicId = null;
 
     try {
+    const rate = await enforceRateLimit(request, {
+        key: "cv-upload",
+        limit: 10,
+        windowMs: 3600000,
+    });
+    if (!rate.allowed) return rateLimitResponse(NextResponse, rate.retryAfter);
         const user = await getCurrentUser();
 
         if (!user) return jsonError("Unauthorized.", 401);

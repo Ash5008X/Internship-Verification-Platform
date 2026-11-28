@@ -1,7 +1,8 @@
 
+import { enforceRateLimit, rateLimitResponse } from "@/lib/security/rateLimit";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { createHash, timingSafeEqual } from "crypto";
+import { createHmac, timingSafeEqual } from "crypto";
 
 import { connectDB } from "@/config/db";
 import User from "@/models/User";
@@ -14,7 +15,7 @@ export const runtime = "nodejs";
 const MAX_ATTEMPTS = 5;
 
 function hashOTP(otp) {
-    return createHash("sha256")
+    return createHmac("sha256", process.env.OTP_HASH_SECRET || process.env.JWT_SECRET)
         .update(otp)
         .digest("hex");
 }
@@ -32,6 +33,12 @@ function compareHashes(first, second) {
 
 export async function POST(request) {
     try {
+    const rate = await enforceRateLimit(request, {
+        key: "verify-otp",
+        limit: 10,
+        windowMs: 900000,
+    });
+    if (!rate.allowed) return rateLimitResponse(NextResponse, rate.retryAfter);
         // 1. Authenticate the current user
         const cookieStore = await cookies();
         const token = cookieStore.get("interncheck_token")?.value;
@@ -175,11 +182,20 @@ export async function POST(request) {
         );
 
         if (!isValid) {
-            verification.attempts += 1;
-            await verification.save();
+            const updatedVerification = await EmailVerification.findOneAndUpdate(
+                {
+                    _id: verification._id,
+                    attempts: { $lt: MAX_ATTEMPTS },
+                    expiresAt: { $gt: new Date() },
+                },
+                { $inc: { attempts: 1 } },
+                { new: true }
+            );
 
-            const remainingAttempts =
-                MAX_ATTEMPTS - verification.attempts;
+            const remainingAttempts = Math.max(
+                0,
+                MAX_ATTEMPTS - (updatedVerification?.attempts ?? MAX_ATTEMPTS)
+            );
 
             return NextResponse.json(
                 {

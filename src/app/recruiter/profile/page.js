@@ -1,7 +1,6 @@
-
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import ProfileSection from "@/components/shared/ProfileSection";
 import FormField from "@/components/shared/FormField";
 import EmailVerification from "@/components/shared/EmailVerification";
@@ -12,6 +11,7 @@ const EMPTY_PROFILE = {
         email: "",
         jobTitle: "",
         avatarUrl: null,
+        status: "",
     },
     company: {
         name: "",
@@ -19,11 +19,7 @@ const EMPTY_PROFILE = {
         description: "",
         industry: "",
         contactEmail: "",
-        headquarters: {
-            city: "",
-            state: "",
-            country: "",
-        },
+        headquarters: { city: "", state: "", country: "" },
         identityStatus: "unverified",
     },
 };
@@ -49,17 +45,13 @@ function Avatar({ name, imageUrl }) {
         .join("")
         .toUpperCase();
 
-    if (imageUrl) {
-        return (
-            <img
-                src={imageUrl}
-                alt="Recruiter profile"
-                className="h-16 w-16 rounded-full border border-border object-cover"
-            />
-        );
-    }
-
-    return (
+    return imageUrl ? (
+        <img
+            src={imageUrl}
+            alt="Recruiter profile"
+            className="h-16 w-16 rounded-full border border-border object-cover"
+        />
+    ) : (
         <div className="flex h-16 w-16 items-center justify-center rounded-full bg-rose-soft font-display text-xl font-bold text-primary">
             {initials}
         </div>
@@ -82,11 +74,7 @@ function StatusBadge({ status }) {
     };
 
     return (
-        <span
-            className={`inline-flex rounded-full border px-3 py-1.5 font-ui text-[11px] font-bold ${
-                styles[status] || styles.unverified
-            }`}
-        >
+        <span className={`inline-flex rounded-full border px-3 py-1.5 font-ui text-[11px] font-bold ${styles[status] || styles.unverified}`}>
             {labels[status] || "Not Verified"}
         </span>
     );
@@ -101,6 +89,16 @@ export default function RecruiterProfilePage() {
     const [editing, setEditing] = useState(false);
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
+
+    const [avatarUploading, setAvatarUploading] = useState(false);
+    const [avatarError, setAvatarError] = useState("");
+    const [avatarSuccess, setAvatarSuccess] = useState("");
+    const avatarInputRef = useRef(null);
+
+    const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+    const [deletePassword, setDeletePassword] = useState("");
+    const [deleteError, setDeleteError] = useState("");
+    const [deletingAccount, setDeletingAccount] = useState(false);
 
     const fetchProfile = useCallback(async () => {
         setLoading(true);
@@ -122,6 +120,7 @@ export default function RecruiterProfilePage() {
                 recruiter: {
                     ...EMPTY_PROFILE.recruiter,
                     ...result.data.recruiter,
+                    status: result.data.recruiter?.status || "",
                     isEmailVerified: Boolean(result.data.recruiter?.isEmailVerified),
                 },
                 company: {
@@ -156,24 +155,16 @@ export default function RecruiterProfilePage() {
     function updateRecruiter(key, value) {
         setProfile((previous) => ({
             ...previous,
-            recruiter: {
-                ...previous.recruiter,
-                [key]: value,
-            },
+            recruiter: { ...previous.recruiter, [key]: value },
         }));
-
         setSuccess("");
     }
 
     function updateCompany(key, value) {
         setProfile((previous) => ({
             ...previous,
-            company: {
-                ...previous.company,
-                [key]: value,
-            },
+            company: { ...previous.company, [key]: value },
         }));
-
         setSuccess("");
     }
 
@@ -188,7 +179,6 @@ export default function RecruiterProfilePage() {
                 },
             },
         }));
-
         setSuccess("");
     }
 
@@ -201,7 +191,6 @@ export default function RecruiterProfilePage() {
 
     async function saveProfile(event) {
         event.preventDefault();
-
         setSaving(true);
         setError("");
         setSuccess("");
@@ -209,9 +198,7 @@ export default function RecruiterProfilePage() {
         try {
             const response = await fetch("/api/recruiter/profile", {
                 method: "PATCH",
-                headers: {
-                    "Content-Type": "application/json",
-                },
+                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(profile),
             });
 
@@ -225,6 +212,7 @@ export default function RecruiterProfilePage() {
                 recruiter: {
                     ...EMPTY_PROFILE.recruiter,
                     ...result.data.recruiter,
+                    status: result.data.recruiter?.status || "",
                     isEmailVerified: Boolean(result.data.recruiter?.isEmailVerified),
                 },
                 company: {
@@ -254,6 +242,95 @@ export default function RecruiterProfilePage() {
         }
     }
 
+    async function handleAvatarChange(event) {
+        const file = event.target.files?.[0];
+        event.target.value = "";
+
+        if (!file) return;
+
+        setAvatarError("");
+        setAvatarSuccess("");
+
+        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+            setAvatarError("Choose a JPG, PNG or WebP image.");
+            return;
+        }
+
+        if (file.size > 2 * 1024 * 1024) {
+            setAvatarError("Profile photos must be 2 MB or smaller.");
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append("file", file);
+
+        setAvatarUploading(true);
+
+        try {
+            const response = await fetch("/api/profile/avatar", {
+                method: "POST",
+                body: formData,
+                credentials: "include",
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || "Unable to upload profile photo.");
+            }
+
+            const avatarUrl = result.data?.avatarUrl;
+
+            setProfile((previous) => ({
+                ...previous,
+                recruiter: { ...previous.recruiter, avatarUrl },
+            }));
+
+            setOriginalProfile((previous) => ({
+                ...previous,
+                recruiter: { ...previous.recruiter, avatarUrl },
+            }));
+
+            setAvatarSuccess("Profile photo updated.");
+        } catch (err) {
+            setAvatarError(err.message || "Unable to upload profile photo.");
+        } finally {
+            setAvatarUploading(false);
+        }
+    }
+
+    async function handleDeleteAccount(event) {
+        event.preventDefault();
+        setDeleteError("");
+
+        if (!deletePassword) {
+            setDeleteError("Enter your password to continue.");
+            return;
+        }
+
+        setDeletingAccount(true);
+
+        try {
+            const response = await fetch("/api/recruiter/account/delete", {
+                method: "DELETE",
+                credentials: "include",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ password: deletePassword }),
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || "Unable to delete your account.");
+            }
+
+            window.location.assign("/login?accountDeleted=true");
+        } catch (err) {
+            setDeleteError(err.message || "Unable to delete your account.");
+            setDeletingAccount(false);
+        }
+    }
+
     if (loading) {
         return (
             <div className="min-h-[70vh] bg-background px-4 py-12">
@@ -270,20 +347,10 @@ export default function RecruiterProfilePage() {
         return (
             <div className="min-h-[70vh] bg-background px-4 py-12">
                 <div className="mx-auto max-w-[700px] rounded-2xl border border-border bg-surface p-6 text-center">
-                    <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-rose-soft text-primary">
-                        <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v4m0 4h.01M10.3 3.9 2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3l-7.5-13.1a2 2 0 0 0-3.4 0Z" />
-                        </svg>
-                    </div>
-
                     <h2 className="font-display text-xl font-bold text-text">
                         Unable to load profile
                     </h2>
-
-                    <p className="mt-2 text-sm text-text-secondary">
-                        {error}
-                    </p>
-
+                    <p className="mt-2 text-sm text-text-secondary">{error}</p>
                     <button
                         type="button"
                         onClick={fetchProfile}
@@ -318,20 +385,30 @@ export default function RecruiterProfilePage() {
                         </div>
 
                         {!editing ? (
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    setEditing(true);
-                                    setSuccess("");
-                                    setError("");
-                                }}
-                                className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 font-ui text-xs font-bold text-white transition-opacity hover:opacity-90"
-                            >
-                                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8">
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="m16 4 4 4M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16l-1 4Z" />
-                                </svg>
-                                Edit Profile
-                            </button>
+                            <div className="flex flex-wrap gap-2">
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setEditing(true);
+                                        setSuccess("");
+                                        setError("");
+                                    }}
+                                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 font-ui text-xs font-bold text-white hover:opacity-90"
+                                >
+                                    Edit Profile
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setDeleteDialogOpen(true);
+                                        setDeletePassword("");
+                                        setDeleteError("");
+                                    }}
+                                    className="rounded-xl border border-red-200 bg-red-50 px-5 py-2.5 font-ui text-xs font-bold text-red-700 hover:bg-red-100"
+                                >
+                                    Delete Account
+                                </button>
+                            </div>
                         ) : (
                             <div className="flex gap-2">
                                 <button
@@ -342,12 +419,11 @@ export default function RecruiterProfilePage() {
                                 >
                                     Cancel
                                 </button>
-
                                 <button
                                     type="submit"
                                     form="recruiter-profile-form"
                                     disabled={saving}
-                                    className="rounded-xl bg-primary px-5 py-2.5 font-ui text-xs font-bold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+                                    className="rounded-xl bg-primary px-5 py-2.5 font-ui text-xs font-bold text-white hover:opacity-90 disabled:opacity-60"
                                 >
                                     {saving ? "Saving..." : "Save Changes"}
                                 </button>
@@ -363,10 +439,7 @@ export default function RecruiterProfilePage() {
                 )}
 
                 {success && (
-                    <div className="flex items-center gap-2 rounded-xl border border-success/20 bg-success/5 px-4 py-3 text-xs font-semibold text-success">
-                        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="m5 12 4 4L19 6" />
-                        </svg>
+                    <div className="rounded-xl border border-success/20 bg-success/5 px-4 py-3 text-xs font-semibold text-success">
                         {success}
                     </div>
                 )}
@@ -380,7 +453,6 @@ export default function RecruiterProfilePage() {
                             <div className="flex h-20 w-20 items-center justify-center rounded-2xl border border-primary/10 bg-rose-soft font-display text-2xl font-bold text-primary">
                                 {(profile.company.name || "C").slice(0, 1).toUpperCase()}
                             </div>
-
                             <div className="min-w-0 flex-1">
                                 <h3 className="font-display text-lg font-bold text-text">
                                     {profile.company.name || "Your Company"}
@@ -400,10 +472,34 @@ export default function RecruiterProfilePage() {
                         description="Your personal details and professional contact information."
                     >
                         <div className="mb-5 flex items-center gap-4 border-b border-border pb-5">
-                            <Avatar
-                                name={profile.recruiter.name}
-                                imageUrl={profile.recruiter.avatarUrl}
-                            />
+                            <div className="relative h-16 w-16 shrink-0">
+                                <Avatar
+                                    name={profile.recruiter.name}
+                                    imageUrl={profile.recruiter.avatarUrl}
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => avatarInputRef.current?.click()}
+                                    disabled={avatarUploading}
+                                    aria-label="Upload profile photo"
+                                    className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full border-2 border-background bg-primary text-white shadow-md hover:opacity-90 disabled:opacity-60"
+                                >
+                                    {avatarUploading ? (
+                                        <span className="h-3 w-3 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+                                    ) : (
+                                        <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2">
+                                            <path strokeLinecap="round" strokeLinejoin="round" d="m16 4 4 4M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16l-1 4Z" />
+                                        </svg>
+                                    )}
+                                </button>
+                                <input
+                                    ref={avatarInputRef}
+                                    type="file"
+                                    accept="image/jpeg,image/png,image/webp"
+                                    className="hidden"
+                                    onChange={handleAvatarChange}
+                                />
+                            </div>
 
                             <div>
                                 <h3 className="font-ui text-sm font-bold text-text">
@@ -412,6 +508,12 @@ export default function RecruiterProfilePage() {
                                 <p className="mt-1 text-xs text-text-muted">
                                     {profile.recruiter.jobTitle || "Recruiter"}
                                 </p>
+                                {avatarError && (
+                                    <p className="mt-1 text-xs text-red-600">{avatarError}</p>
+                                )}
+                                {avatarSuccess && (
+                                    <p className="mt-1 text-xs text-success">{avatarSuccess}</p>
+                                )}
                             </div>
                         </div>
 
@@ -431,14 +533,19 @@ export default function RecruiterProfilePage() {
                                     type="email"
                                     disabled
                                 />
-                                <EmailVerification
-                                    email={profile.recruiter.email}
-                                    isVerified={profile.recruiter.isEmailVerified}
-                                    onVerified={() => setProfile((previous) => ({
-                                        ...previous,
-                                        recruiter: { ...previous.recruiter, isEmailVerified: true },
-                                    }))}
-                                />
+                                {profile.recruiter.status !== "active" && (
+                                    <EmailVerification
+                                        email={profile.recruiter.email}
+                                        isVerified={profile.recruiter.isEmailVerified}
+                                        onVerified={() => setProfile((previous) => ({
+                                            ...previous,
+                                            recruiter: {
+                                                ...previous.recruiter,
+                                                isEmailVerified: true,
+                                            },
+                                        }))}
+                                    />
+                                )}
                             </div>
 
                             <FormField
@@ -467,7 +574,6 @@ export default function RecruiterProfilePage() {
                                 disabled={!editing}
                                 required
                             />
-
                             <FormField
                                 label="Company Website"
                                 type="url"
@@ -476,7 +582,6 @@ export default function RecruiterProfilePage() {
                                 disabled={!editing}
                                 placeholder="https://example.com"
                             />
-
                             <label className="block space-y-2">
                                 <span className="font-ui text-xs font-semibold text-text-secondary">
                                     Industry
@@ -495,7 +600,6 @@ export default function RecruiterProfilePage() {
                                     ))}
                                 </select>
                             </label>
-
                             <FormField
                                 label="Careers Contact Email"
                                 type="email"
@@ -539,7 +643,6 @@ export default function RecruiterProfilePage() {
                                 disabled={!editing}
                                 placeholder="e.g. New Delhi"
                             />
-
                             <FormField
                                 label="State"
                                 value={profile.company.headquarters.state}
@@ -547,7 +650,6 @@ export default function RecruiterProfilePage() {
                                 disabled={!editing}
                                 placeholder="e.g. Delhi"
                             />
-
                             <FormField
                                 label="Country"
                                 value={profile.company.headquarters.country}
@@ -568,11 +670,10 @@ export default function RecruiterProfilePage() {
                             >
                                 Cancel
                             </button>
-
                             <button
                                 type="submit"
                                 disabled={saving}
-                                className="rounded-xl bg-primary px-6 py-3 font-ui text-xs font-bold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+                                className="rounded-xl bg-primary px-6 py-3 font-ui text-xs font-bold text-white hover:opacity-90 disabled:opacity-60"
                             >
                                 {saving ? "Saving..." : "Save Profile"}
                             </button>
@@ -580,6 +681,76 @@ export default function RecruiterProfilePage() {
                     )}
                 </form>
             </div>
+
+            {deleteDialogOpen && (
+                <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 px-4 py-6">
+                    <section
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="delete-recruiter-title"
+                        className="w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-2xl"
+                    >
+                        <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-red-100 text-red-700">
+                            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">
+                                <path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14M10 11v5m4-5v5" strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>
+                        </div>
+
+                        <h2 id="delete-recruiter-title" className="font-display text-xl font-semibold text-text">
+                            Delete your recruiter account?
+                        </h2>
+
+                        <p className="mt-2 text-sm leading-6 text-text-secondary">
+                            Your recruiter account, profile, notifications and email-verification data will be deleted. Your company records, internship listings, verification history and student applications will be retained.
+                        </p>
+
+                        <p className="mt-3 text-sm font-semibold text-red-700">
+                            This action cannot be undone.
+                        </p>
+
+                        <form onSubmit={handleDeleteAccount} className="mt-5 space-y-3">
+                            <label htmlFor="delete-recruiter-password" className="block text-xs font-bold text-text-secondary">
+                                Enter your current password to confirm
+                            </label>
+                            <input
+                                id="delete-recruiter-password"
+                                type="password"
+                                autoComplete="current-password"
+                                value={deletePassword}
+                                onChange={(event) => setDeletePassword(event.target.value)}
+                                disabled={deletingAccount}
+                                required
+                                className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-text outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:opacity-60"
+                                placeholder="Your password"
+                            />
+
+                            {deleteError && (
+                                <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">
+                                    {deleteError}
+                                </p>
+                            )}
+
+                            <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
+                                <button
+                                    type="button"
+                                    onClick={() => setDeleteDialogOpen(false)}
+                                    disabled={deletingAccount}
+                                    className="rounded-xl border border-border px-4 py-2.5 text-xs font-bold text-text-secondary hover:bg-surface-alt disabled:opacity-50"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="submit"
+                                    disabled={deletingAccount || !deletePassword}
+                                    className="rounded-xl bg-red-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
+                                >
+                                    {deletingAccount ? "Deleting account..." : "Permanently Delete"}
+                                </button>
+                            </div>
+                        </form>
+                    </section>
+                </div>
+            )}
         </div>
     );
 }

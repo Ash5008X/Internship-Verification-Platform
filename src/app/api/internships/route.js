@@ -1,3 +1,4 @@
+import { enforceRateLimit, rateLimitResponse } from "@/lib/security/rateLimit";
 
 import { NextResponse } from "next/server";
 import mongoose from "mongoose";
@@ -432,6 +433,13 @@ export async function POST(request) {
 // PUBLIC INTERNSHIP LISTING
 export async function GET(request) {
     try {
+        const rate = await enforceRateLimit(request, {
+            key: "internship-search",
+            limit: 60,
+            windowMs: 60000,
+        });
+        if (!rate.allowed) return rateLimitResponse(NextResponse, rate.retryAfter);
+
         await connectDB();
 
         const { searchParams } = new URL(request.url);
