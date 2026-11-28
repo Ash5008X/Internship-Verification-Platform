@@ -293,7 +293,7 @@ export default function BookmarksPage() {
   }, []);
 
   useEffect(() => {
-    fetchBookmarks();
+    queueMicrotask(() => fetchBookmarks());
   }, [fetchBookmarks]);
 
   async function handleRemove(internshipId) {

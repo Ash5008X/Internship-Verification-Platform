@@ -301,7 +301,7 @@ export default function FeedbackPage() {
     useEffect(() => {
         const controller = new AbortController();
 
-        fetchFeedback(controller.signal);
+        queueMicrotask(() => fetchFeedback(controller.signal));
 
         return () => controller.abort();
     }, [fetchFeedback]);

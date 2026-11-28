@@ -17,7 +17,7 @@ export default function LoginForm({ onToggle }) {
         const savedEmail = localStorage.getItem("interncheck_saved_email");
 
         if (savedEmail) {
-            setEmail(savedEmail);
+            queueMicrotask(() => setEmail(savedEmail));
         }
     }, []);
 

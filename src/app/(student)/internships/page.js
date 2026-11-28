@@ -432,7 +432,7 @@ export default function BrowseInternshipsPage() {
   useEffect(() => {
     const controller = new AbortController();
 
-    fetchInternships(controller.signal);
+    queueMicrotask(() => fetchInternships(controller.signal));
 
     return () => controller.abort();
   }, [fetchInternships]);

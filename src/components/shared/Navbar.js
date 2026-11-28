@@ -2,6 +2,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
 import Avatar from "../ui/Avatar";
 import IconButton from "../ui/IconButton";
 import { AccountSkeleton } from "@/components/shared/loading/WorkspaceChromeSkeleton";
@@ -11,11 +12,12 @@ export default function Navbar({
   isLoading = false,
   onToggleMobileSidebar,
 }) {
+  const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
   const [theme, setTheme] = useState("light");
-  const [themeReady, setThemeReady] = useState(false);
+  const [themeReady] = useState(true);
 
   const menuRef = useRef(null);
 
@@ -40,13 +42,12 @@ const studentInitial = studentName.trim().charAt(0).toUpperCase() || "S";
     const savedTheme = localStorage.getItem("interncheck-theme");
     const initialTheme = savedTheme === "dark" ? "dark" : "light";
 
-    setTheme(initialTheme);
+    queueMicrotask(() => setTheme(initialTheme));
     document.documentElement.classList.toggle(
       "dark",
       initialTheme === "dark"
     );
 
-    setThemeReady(true);
   }, []);
 
   useEffect(() => {
@@ -184,7 +185,7 @@ const studentInitial = studentName.trim().charAt(0).toUpperCase() || "S";
         throw new Error(result.message || "Unable to log out.");
       }
 
-      window.location.assign("/login");
+      router.push("/login");
     } catch (error) {
       setLogoutError(error.message || "Logout failed.");
       setLoggingOut(false);
@@ -341,7 +342,7 @@ const studentInitial = studentName.trim().charAt(0).toUpperCase() || "S";
                       No notifications yet
                     </p>
                     <p className="text-xs text-text-muted mt-1">
-                      We'll let you know when something happens.
+                      We&apos;ll let you know when something happens.
                     </p>
                   </div>
                 ) : (

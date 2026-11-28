@@ -129,9 +129,9 @@ export default function Hero() {
                     NT
                   </div>
                   <div className="min-w-0">
-                    <h3 className="font-ui font-extrabold text-base sm:text-lg text-text leading-snug truncate">
+                    <div className="font-ui font-extrabold text-base sm:text-lg text-text leading-snug truncate">
                       Frontend Developer Intern
-                    </h3>
+                    </div>
                     <p className="font-ui text-xs sm:text-sm text-text-secondary mt-0.5">
                       NovaStack Technologies
                     </p>

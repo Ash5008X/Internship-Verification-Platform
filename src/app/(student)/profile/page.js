@@ -1,5 +1,7 @@
-
 "use client";
+
+import { useRouter } from "next/navigation";
+import Image from "next/image";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import ProfileSection from "@/components/shared/ProfileSection";
@@ -31,9 +33,12 @@ function Avatar({ name, avatarUrl }) {
 
   if (avatarUrl) {
     return (
-      <img
+      <Image
         src={avatarUrl}
         alt={name || "Student"}
+        width={80}
+        height={80}
+        unoptimized
         className="w-20 h-20 rounded-full object-cover border border-border"
       />
     );
@@ -63,6 +68,7 @@ function formatDate(date) {
 }
 
 export default function StudentProfilePage() {
+    const router = useRouter();
   const [profile, setProfile] = useState(EMPTY_PROFILE);
   const [originalProfile, setOriginalProfile] = useState(EMPTY_PROFILE);
 
@@ -167,8 +173,10 @@ export default function StudentProfilePage() {
   }, []);
 
   useEffect(() => {
-    loadProfile();
-    loadCVs();
+    queueMicrotask(() => {
+      loadProfile();
+      loadCVs();
+    });
   }, [loadProfile, loadCVs]);
 
   function updateField(key, value) {
@@ -345,7 +353,7 @@ export default function StudentProfilePage() {
       if (!response.ok || !result.success) {
         throw new Error(result.message || "Unable to delete your account.");
       }
-      window.location.assign("/login?accountDeleted=true");
+      router.push("/login?accountDeleted=true");
     } catch (err) {
       setDeleteError(err.message || "Unable to delete your account.");
       setDeletingAccount(false);

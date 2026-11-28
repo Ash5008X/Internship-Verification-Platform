@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Avatar from "../../ui/Avatar";
 import IconButton from "../../ui/IconButton";
@@ -12,6 +13,7 @@ export default function RecruiterNavbar({
   isLoading = false,
   onToggleMobileSidebar,
 }) {
+  const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
   const [notifications, setNotifications] = useState([]);
@@ -21,7 +23,7 @@ export default function RecruiterNavbar({
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
   const [theme, setTheme] = useState("light");
-  const [themeReady, setThemeReady] = useState(false);
+  const [themeReady] = useState(true);
 
   const menuRef = useRef(null);
   const notificationRef = useRef(null);
@@ -39,12 +41,11 @@ export default function RecruiterNavbar({
     const savedTheme = localStorage.getItem("interncheck-theme");
     const initialTheme = savedTheme === "dark" ? "dark" : "light";
 
-    setTheme(initialTheme);
+    queueMicrotask(() => setTheme(initialTheme));
     document.documentElement.classList.toggle(
       "dark",
       initialTheme === "dark"
     );
-    setThemeReady(true);
   }, []);
 
   useEffect(() => {
@@ -174,7 +175,7 @@ export default function RecruiterNavbar({
         throw new Error(result.message || "Unable to log out.");
       }
 
-      window.location.assign("/login");
+      router.push("/login");
     } catch (error) {
       setLogoutError(error.message || "Logout failed.");
       setLoggingOut(false);
@@ -312,7 +313,7 @@ export default function RecruiterNavbar({
                         No notifications yet
                       </p>
                       <p className="text-xs text-text-muted mt-1">
-                        We'll let you know when something happens.
+                        We&apos;ll let you know when something happens.
                       </p>
                     </div>
                   ) : (

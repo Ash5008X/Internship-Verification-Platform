@@ -92,13 +92,13 @@ export default function ProblemSection() {
                   className={`p-5 rounded-xl border transition-all duration-300 relative ${
                     isActivated
                       ? "bg-[#24171d] border-[#f08aa2]/50 shadow-md translate-y-0"
-                      : "bg-[#181014]/60 border-[#3a272e]/60 opacity-60 translate-y-2"
+                      : "bg-[#181014]/60 border-[#3a272e]/60 translate-y-2"
                   }`}
                 >
                   {/* Step Number */}
                   <span
                     className={`font-mono text-xs font-bold block transition-colors duration-200 ${
-                      isActivated ? "text-[#f08aa2]" : "text-[#95868d]"
+                      isActivated ? "text-[#f08aa2]" : "text-[#c7b9be]"
                     }`}
                   >
                     {step.number}

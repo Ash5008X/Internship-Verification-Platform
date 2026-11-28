@@ -242,19 +242,11 @@ function FeedbackCard({ item, onRead }) {
 }
 
 function FeedbackDetailsModal({ item, onClose, onReplySaved }) {
-    const [reply, setReply] = useState("");
+    const [reply, setReply] = useState(item?.recruiterReply || "");
     const [isReplying, setIsReplying] = useState(false);
     const [savingReply, setSavingReply] = useState(false);
     const [replyError, setReplyError] = useState("");
     const [replySuccess, setReplySuccess] = useState("");
-
-    useEffect(() => {
-        setReply(item?.recruiterReply || "");
-        setIsReplying(false);
-        setSavingReply(false);
-        setReplyError("");
-        setReplySuccess("");
-    }, [item]);
 
     const sections = useMemo(() => {
         if (!item) return [];
@@ -940,6 +932,7 @@ export default function RecruiterFeedbackPage() {
             </div>
 
             <FeedbackDetailsModal
+                key={selectedFeedback?._id || "no-selection"}
                 item={selectedFeedback}
                 onClose={() => setSelectedFeedback(null)}
                 onReplySaved={handleReplySaved}

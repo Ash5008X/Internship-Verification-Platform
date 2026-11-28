@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { studentRegisterSchema } from "@/lib/validations/auth";
 
 function FieldError({ message }) {
@@ -70,6 +71,7 @@ export default function RegisterForm({
     onToggle,
     onSwitchToRecruiter,
 }) {
+    const router = useRouter();
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
@@ -170,7 +172,7 @@ export default function RegisterForm({
 
             setMessage("Account created successfully. Redirecting...");
 
-            window.location.href = "/home";
+            router.push("/home");
         } catch (error) {
             setMessage(
                 error.message || "Something went wrong."

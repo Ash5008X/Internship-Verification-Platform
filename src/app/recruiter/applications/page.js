@@ -290,7 +290,7 @@ function ApplicationCard({
                 {application.notes && (
                     <div className="mt-5 rounded-xl bg-rose-soft/40 p-4">
                         <p className="text-[10px] font-bold uppercase tracking-wider text-text-muted">
-                            Student's Application Note
+                            Student&apos;s Application Note
                         </p>
 
                         <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-text-secondary">
@@ -307,7 +307,7 @@ function ApplicationCard({
                     </p>
 
                     <p className="mt-1 text-[11px] text-text-muted">
-                        Update the candidate's application progress.
+                        Update the candidate&apos;s application progress.
                     </p>
                 </div>
 
@@ -419,7 +419,7 @@ export default function RecruiterApplicationsPage() {
     }, [page, status, search]);
 
     useEffect(() => {
-        loadApplications();
+        queueMicrotask(() => loadApplications());
     }, [loadApplications]);
 
     async function handleStatusChange(applicationId, newStatus) {
@@ -660,7 +660,7 @@ export default function RecruiterApplicationsPage() {
                             </h2>
 
                             <p className="mt-1 text-xs text-text-muted">
-                                Applications submitted to your company's internships.
+                                Applications submitted to your company&apos;s internships.
                             </p>
                         </div>
 

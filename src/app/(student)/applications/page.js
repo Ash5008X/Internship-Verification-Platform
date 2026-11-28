@@ -201,7 +201,7 @@ export default function ApplicationsPage() {
   useEffect(() => {
     const controller = new AbortController();
 
-    fetchApplications(controller.signal);
+    queueMicrotask(() => fetchApplications(controller.signal));
 
     return () => controller.abort();
   }, [fetchApplications]);

@@ -326,7 +326,7 @@ export default function StudentDashboardPage() {
   useEffect(() => {
     const controller = new AbortController();
 
-    fetchDashboard(controller.signal);
+    queueMicrotask(() => fetchDashboard(controller.signal));
 
     return () => controller.abort();
   }, [fetchDashboard]);

@@ -68,9 +68,9 @@ export default function MatchingSection() {
                 <span className="font-mono text-[11px] text-text-muted uppercase tracking-wider block">
                   CV MATCH REPORT
                 </span>
-                <h4 className="font-ui font-extrabold text-base text-text mt-0.5">
+                <div className="font-ui font-extrabold text-base text-text mt-0.5">
                   Backend Developer Intern
-                </h4>
+                </div>
               </div>
 
               <div className="text-right">

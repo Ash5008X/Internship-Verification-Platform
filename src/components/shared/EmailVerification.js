@@ -265,7 +265,7 @@ export default function EmailVerification({ email, isVerified, onVerified }) {
                             </h2>
 
                             <p className="mt-2 text-sm text-text-secondary">
-                                We've sent a six-digit verification code to
+                                We&apos;ve sent a six-digit verification code to
                             </p>
 
                             <p className="mt-1 break-all text-sm font-semibold text-primary">
@@ -310,7 +310,7 @@ export default function EmailVerification({ email, isVerified, onVerified }) {
 
                             <div className="mb-5 flex items-center justify-center gap-2 text-sm">
                                 <span className="text-text-secondary">
-                                    Didn't receive the code?
+                                    Didn&apos;t receive the code?
                                 </span>
 
                                 <button

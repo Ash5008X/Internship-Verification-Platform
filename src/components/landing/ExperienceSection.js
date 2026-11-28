@@ -135,9 +135,9 @@ export default function ExperienceSection() {
 
                 {/* Role & Duration */}
                 <div className="pt-3">
-                  <h4 className="font-ui font-extrabold text-sm text-text">
+                  <div className="font-ui font-extrabold text-sm text-text">
                     {exp.role} · {exp.duration}
-                  </h4>
+                  </div>
                   <p className="font-ui text-xs text-text-muted mt-0.5">
                     {exp.company}
                   </p>

@@ -54,7 +54,7 @@ export default function RecruiterSidebar({
     }
 
     fetchRecruiterProfile();
-  }, []);
+  }, [recruiter?.avatarUrl, recruiter?.profile?.avatarUrl]);
 
   const recruiterName =
     [recruiter?.firstName, recruiter?.lastName].filter(Boolean).join(" ") ||

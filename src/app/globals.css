@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
-
 @import "tailwindcss";
 
 /* =========================================================
@@ -24,7 +22,7 @@
   /* Text */
   --text: #241a1e;
   --text-secondary: #665c61;
-  --text-muted: #8b8086;
+  --text-muted: #71636a;
 
   /* Borders */
   --border: #e9dde1;
@@ -33,12 +31,12 @@
   /* Brand */
   --primary: #7a1f3d;
   --primary-hover: #641831;
-  --rose: #b94d6b;
+  --rose: #a43d5b;
   --rose-soft: #f8e4ea;
   --rose-deep: #5a1c32;
 
   /* Status */
-  --success: #238653;
+  --success: #176b43;
   --success-bg: #e8f6ee;
 
   --warning: #c48716;
@@ -102,9 +100,9 @@
    TAILWIND THEME TOKENS
    ========================================================= */
 
+
 @theme inline {
   /* Colors */
-
   --color-background: var(--background);
   --color-surface: var(--surface);
   --color-surface-alt: var(--surface-alt);
@@ -134,19 +132,18 @@
   --color-danger-bg: var(--danger-bg);
 
   /* Fonts */
-
-  --font-display: var(--font-display);
-  --font-ui: var(--font-ui);
-  --font-number: var(--font-number);
-  --font-mono: var(--font-mono);
+  --font-display: var(--font-dm-serif);
+  --font-ui: var(--font-manrope);
+  --font-number: var(--font-space-grotesk);
+  --font-mono: var(--font-ibm-plex-mono);
 
   /* Radius */
-
-  --radius-sm: var(--radius-sm);
-  --radius-md: var(--radius-md);
-  --radius-lg: var(--radius-lg);
-  --radius-xl: var(--radius-xl);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
 }
+
 
 /* =========================================================
    BASE
@@ -326,11 +323,31 @@ body {
 }
 
 .perspective-grid {
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.perspective-grid::before {
+  position: absolute;
+  inset: -48px;
+  content: "";
+  pointer-events: none;
   background-image:
     linear-gradient(to right, rgba(122, 31, 61, 0.04) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(122, 31, 61, 0.04) 1px, transparent 1px);
   background-size: 48px 48px;
-  animation: grid-drift 40s linear infinite;
+  animation: grid-drift-transform 40s linear infinite;
+  will-change: transform;
+}
+
+@keyframes grid-drift-transform {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: translate3d(48px, 48px, 0);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -394,7 +411,7 @@ body {
   padding: 32px;
   background: var(--auth-page);
   color: var(--auth-ink);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-ui);
 }
 
 .auth-bg {
@@ -1259,7 +1276,7 @@ body {
 }
 
 .auth-input::placeholder {
-  color: #aa969e;
+  color: #75636a;
 }
 
 .auth-input:focus {
@@ -1383,7 +1400,7 @@ body {
 
 .auth-legal-note {
   margin-top: 20px;
-  color: #a28a94;
+  color: #71616a;
   font-size: 10px;
   line-height: 1.6;
   text-align: center;
@@ -1771,5 +1788,87 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .auth-register-content {
     scroll-behavior: auto;
+  }
+}
+
+/* =========================================================
+   LIGHTHOUSE ACCESSIBILITY + MOBILE RENDERING FIXES
+   These overrides preserve the existing layout, palette and
+   animation timings while improving text contrast.
+   ========================================================= */
+
+/* Dark surfaces: improve muted text and small-label contrast. */
+.dark {
+  --text-secondary: #d8cbd0;
+  --text-muted: #b9a9b0;
+}
+
+/* Landing-page feature cards and compact metadata called out
+   by Lighthouse. Keep the rose/burgundy identity, but use
+   brighter foregrounds for small text on dark surfaces. */
+.dark .mt-14 .grid > div.p-5 > span.font-mono,
+.dark .w-\[300px\] > div > div.flex > span.font-mono,
+.dark .p-6 > div > div.flex > span.font-mono {
+  color: #ffb2c5 !important;
+}
+
+.dark .mt-14 .grid > div.p-5 > p.font-ui {
+  color: #e4d8dd !important;
+}
+
+/* Also cover the same components when they appear outside
+   an explicitly dark ancestor, without changing their layout. */
+:root:not(.dark) .mt-14 .grid > div.p-5 > span.font-mono,
+:root:not(.dark) .w-\[300px\] > div > div.flex > span.font-mono,
+:root:not(.dark) .p-6 > div > div.flex > span.font-mono {
+  color: #7a1f3d;
+}
+
+:root:not(.dark) .mt-14 .grid > div.p-5 > p.font-ui {
+  color: #5b4b52;
+}
+
+/* Keep the existing authentication typography consistent
+   with the site's Manrope font instead of falling back to Arial. */
+.auth-page,
+.auth-page input,
+.auth-page button,
+.auth-page select,
+.auth-page textarea {
+  font-family: var(--font-ui);
+}
+
+/* Avoid accidental horizontal overflow on narrow screens.
+   No font sizes, breakpoints, or animation durations are changed. */
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+/* The grid now animates with transform, which can be composited.
+   Preserve the original 40-second continuous drift. */
+@media (prefers-reduced-motion: reduce) {
+  .perspective-grid::before {
+    animation: none !important;
+    will-change: auto;
+  }
+}
+
+/* Keep the floating background effects visually unchanged.
+   Hint only the elements already using transform animations. */
+.animate-orb-1,
+.animate-orb-2,
+.animate-orb-3,
+.animate-orb-4 {
+  will-change: transform;
+}
+
+@media (max-width: 640px) {
+  .animate-orb-1,
+  .animate-orb-2,
+  .animate-orb-3,
+  .animate-orb-4 {
+    will-change: auto;
   }
 }

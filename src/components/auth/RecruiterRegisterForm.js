@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { recruiterRegisterSchema } from "@/lib/validations/auth";
 
 function FieldError({ message }) {
@@ -70,6 +71,7 @@ export default function RecruiterRegisterForm({
     onToggle,
     onSwitchToStudent,
 }) {
+    const router = useRouter();
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
@@ -161,7 +163,7 @@ export default function RecruiterRegisterForm({
 
             setMessage("Recruiter account created. Redirecting...");
 
-            window.location.href = "/recruiter/dashboard";
+            router.push("/recruiter/dashboard");
         } catch (error) {
             setMessage(
                 error.message || "Something went wrong."

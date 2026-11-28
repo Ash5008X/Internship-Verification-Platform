@@ -404,7 +404,7 @@ export default function RecruiterDashboardPage() {
     useEffect(() => {
         const controller = new AbortController();
 
-        fetchDashboard(controller.signal);
+        queueMicrotask(() => fetchDashboard(controller.signal));
 
         return () => controller.abort();
     }, [fetchDashboard]);

@@ -1,4 +1,6 @@
 "use client";
+import { useRouter } from "next/navigation";
+import Image from "next/image";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import ProfileSection from "@/components/shared/ProfileSection";
@@ -46,9 +48,12 @@ function Avatar({ name, imageUrl }) {
         .toUpperCase();
 
     return imageUrl ? (
-        <img
+        <Image
             src={imageUrl}
             alt="Recruiter profile"
+            width={64}
+            height={64}
+            unoptimized
             className="h-16 w-16 rounded-full border border-border object-cover"
         />
     ) : (
@@ -81,6 +86,7 @@ function StatusBadge({ status }) {
 }
 
 export default function RecruiterProfilePage() {
+    const router = useRouter();
     const [profile, setProfile] = useState(EMPTY_PROFILE);
     const [originalProfile, setOriginalProfile] = useState(EMPTY_PROFILE);
 
@@ -149,7 +155,7 @@ export default function RecruiterProfilePage() {
     }, []);
 
     useEffect(() => {
-        fetchProfile();
+        queueMicrotask(() => fetchProfile());
     }, [fetchProfile]);
 
     function updateRecruiter(key, value) {
@@ -324,7 +330,7 @@ export default function RecruiterProfilePage() {
                 throw new Error(result.message || "Unable to delete your account.");
             }
 
-            window.location.assign("/login?accountDeleted=true");
+            router.push("/login?accountDeleted=true");
         } catch (err) {
             setDeleteError(err.message || "Unable to delete your account.");
             setDeletingAccount(false);
