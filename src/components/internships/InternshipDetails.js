@@ -61,6 +61,9 @@ export default function InternshipDetails({
     stipend,
     applicationDeadline,
     matchPercentage,
+    matchedSkills = [],
+    missingSkills = [],
+    totalRecruiterSkills = 0,
     applicationType,
     description,
     skills = [],
@@ -191,6 +194,38 @@ export default function InternshipDetails({
           {description || "No description provided."}
         </div>
       </DetailSection>
+
+      {matchPercentage !== null && matchPercentage !== undefined && (
+        <DetailSection title="Your Skill Match">
+          <div className="rounded-[var(--radius-md)] border border-border bg-surface-alt/40 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-sm font-bold text-text">
+                  {matchedSkills.length} of {totalRecruiterSkills} skills matched
+                </p>
+                <p className="mt-1 text-xs text-text-muted">
+                  Required and preferred skills are both included.
+                </p>
+              </div>
+              <MatchBadge percentage={matchPercentage} size="md" />
+            </div>
+
+            {matchedSkills.length > 0 && (
+              <div className="mt-4">
+                <p className="mb-2 text-xs font-semibold text-emerald-700">Matched skills</p>
+                <SkillChips skills={matchedSkills} size="sm" />
+              </div>
+            )}
+
+            {missingSkills.length > 0 && (
+              <div className="mt-4">
+                <p className="mb-2 text-xs font-semibold text-text-secondary">Skills to develop</p>
+                <SkillChips skills={missingSkills} size="sm" />
+              </div>
+            )}
+          </div>
+        </DetailSection>
+      )}
 
       <SkillSection title="Required Skills" skills={skills} />
       <SkillSection title="Preferred Skills" skills={preferredSkills} />

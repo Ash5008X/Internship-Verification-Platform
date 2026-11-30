@@ -276,7 +276,7 @@ export default function StudentProfilePage() {
 
       setCvSuccess("Your CV has been uploaded successfully.");
 
-      await loadCVs();
+      await Promise.all([loadCVs(), loadProfile()]);
 
     } catch (err) {
       setCvError(err.message || "Unable to upload your CV.");

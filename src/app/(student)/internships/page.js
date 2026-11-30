@@ -185,6 +185,7 @@ export default function BrowseInternshipsPage() {
   const [page, setPage] = useState(1);
 
   const [rawInternships, setRawInternships] = useState([]);
+  const [userSkills, setUserSkills] = useState([]);
   const [selectedId, setSelectedId] = useState(null);
 
   const [bookmarkedIds, setBookmarkedIds] = useState([]);
@@ -205,12 +206,12 @@ export default function BrowseInternshipsPage() {
     () =>
       adaptInternships(
         rawInternships,
-        [],
+        userSkills,
         bookmarkedIds
       ).filter(
         (internship) => !dismissedIds.includes(internship.id)
       ),
-    [rawInternships, bookmarkedIds, dismissedIds]
+    [rawInternships, userSkills, bookmarkedIds, dismissedIds]
   );
 
   const selectedInternship =
@@ -246,6 +247,42 @@ export default function BrowseInternshipsPage() {
 
     return () => window.clearTimeout(timer);
   }, [searchInput]);
+
+  // Load the signed-in student's profile skills for internship matching.
+  useEffect(() => {
+    let cancelled = false;
+
+    async function fetchProfileSkills() {
+      try {
+        const response = await fetch("/api/profile", {
+          method: "GET",
+          credentials: "include",
+          cache: "no-store",
+        });
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error(result.message || "Unable to load profile skills.");
+        }
+
+        if (!cancelled) {
+          setUserSkills(Array.isArray(result.data?.profile?.skills)
+            ? result.data.profile.skills
+            : []);
+        }
+      } catch (error) {
+        if (!cancelled) {
+          console.error("Unable to load profile skills:", error);
+          setUserSkills([]);
+        }
+      }
+    }
+
+    fetchProfileSkills();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Fetch saved internships.
   useEffect(() => {

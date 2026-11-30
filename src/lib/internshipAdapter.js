@@ -35,18 +35,42 @@ export function formatLocation(location) {
   return parts.length ? parts.join(", ") : "Location not specified";
 }
 
+function uniqueSkills(skills = []) {
+  const seen = new Set();
+  return skills
+    .filter((skill) => typeof skill === "string" && skill.trim())
+    .map((skill) => skill.trim())
+    .filter((skill) => {
+      const key = skill.toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+}
+
 export function calculateSkillMatch(requiredSkills = [], userSkills = []) {
-  if (!requiredSkills.length || !userSkills.length) return null;
+  const allRecruiterSkills = uniqueSkills(requiredSkills);
+  if (!allRecruiterSkills.length) {
+    return { percentage: null, matchedSkills: [], missingSkills: [], totalSkills: 0 };
+  }
 
-  const normalizedUserSkills = new Set(
-    userSkills.map((skill) => skill.trim().toLowerCase())
+  const candidateSkillSet = new Set(
+    uniqueSkills(userSkills).map((skill) => skill.toLowerCase())
   );
 
-  const matched = requiredSkills.filter((skill) =>
-    normalizedUserSkills.has(skill.trim().toLowerCase())
+  const matchedSkills = allRecruiterSkills.filter((skill) =>
+    candidateSkillSet.has(skill.toLowerCase())
+  );
+  const missingSkills = allRecruiterSkills.filter((skill) =>
+    !candidateSkillSet.has(skill.toLowerCase())
   );
 
-  return Math.round((matched.length / requiredSkills.length) * 100);
+  return {
+    percentage: Math.round((matchedSkills.length / allRecruiterSkills.length) * 100),
+    matchedSkills,
+    missingSkills,
+    totalSkills: allRecruiterSkills.length,
+  };
 }
 
 export function adaptInternship(internship, userSkills = [], bookmarkedIds = []) {
@@ -54,6 +78,12 @@ export function adaptInternship(internship, userSkills = [], bookmarkedIds = [])
   const risk = internship.riskAssessment;
   const eligibility = internship.eligibility || {};
   const id = internship._id?.toString();
+
+  const recruiterSkills = uniqueSkills([
+    ...(internship.requiredSkills || []),
+    ...(internship.preferredSkills || []),
+  ]);
+  const skillMatch = calculateSkillMatch(recruiterSkills, userSkills);
 
   return {
     id,
@@ -73,10 +103,10 @@ export function adaptInternship(internship, userSkills = [], bookmarkedIds = [])
     duration: formatDuration(internship.duration),
     stipend: formatStipend(internship.stipend),
 
-    matchPercentage: calculateSkillMatch(
-      internship.requiredSkills || [],
-      userSkills
-    ),
+    matchPercentage: skillMatch.percentage,
+    matchedSkills: skillMatch.matchedSkills,
+    missingSkills: skillMatch.missingSkills,
+    totalRecruiterSkills: skillMatch.totalSkills,
 
     riskLevel: risk?.severity || null,
     riskScore: risk?.score ?? null,

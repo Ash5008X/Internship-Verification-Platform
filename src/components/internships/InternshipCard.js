@@ -1,6 +1,7 @@
 
 import Avatar from "../ui/Avatar";
 import IconButton from "../ui/IconButton";
+import MatchBadge from "./MatchBadge";
 
 /**
  * Internship card for the discovery feed list.
@@ -21,6 +22,7 @@ export default function InternshipCard({
     stipend,
     isBookmarked,
     skills = [],
+    matchPercentage,
     initials,
   } = internship;
 
@@ -134,6 +136,13 @@ export default function InternshipCard({
           </span>
         </div>
       </div>
+
+      {matchPercentage !== null && matchPercentage !== undefined && (
+        <div className="mt-3 flex items-center justify-between">
+          <span className="text-[11px] font-ui text-text-muted">Your skill match</span>
+          <MatchBadge percentage={matchPercentage} size="sm" />
+        </div>
+      )}
 
       {/* Skills Snippet */}
       {skills.length > 0 && (

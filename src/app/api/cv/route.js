@@ -6,6 +6,8 @@ import { connectDB } from "@/config/db";
 import { getCurrentUser } from "@/lib/auth/session";
 import cloudinary from "@/lib/cloudinary/client";
 import CV from "@/models/CV";
+import User from "@/models/User";
+import { extractCVContent } from "@/lib/cv/extractSkills";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -141,6 +143,15 @@ export async function POST(request) {
             );
         }
 
+        let extractedSkills = [];
+        try {
+            const extracted = await extractCVContent(buffer, extension);
+            extractedSkills = extracted.skills;
+        } catch (parseError) {
+            // Keep the CV upload available even if a document is damaged or encrypted.
+            console.warn("CV text extraction failed:", parseError.message);
+        }
+
         await connectDB();
 
         const latestCV = await CV.findOne({
@@ -184,8 +195,29 @@ export async function POST(request) {
                 sizeBytes: file.size,
             },
             version,
+            extractedSkills,
             isDefault: true,
         });
+
+        if (extractedSkills.length > 0) {
+            const currentUser = await User.findById(user._id).select("profile.skills");
+            const existingSkills = currentUser?.profile?.skills || [];
+            const mergedSkills = [...existingSkills];
+            const seenSkills = new Set(existingSkills.map((skill) => skill.trim().toLowerCase()));
+
+            for (const skill of extractedSkills) {
+                const key = skill.trim().toLowerCase();
+                if (!seenSkills.has(key) && mergedSkills.length < 50) {
+                    mergedSkills.push(skill);
+                    seenSkills.add(key);
+                }
+            }
+
+            await User.updateOne(
+                { _id: user._id, role: "student" },
+                { $set: { "profile.skills": mergedSkills } }
+            );
+        }
 
         await CV.updateMany(
             {
@@ -208,6 +240,7 @@ export async function POST(request) {
                     mimeType: cv.file.mimeType,
                     sizeBytes: cv.file.sizeBytes,
                     version: cv.version,
+                    extractedSkills: cv.extractedSkills,
                     isDefault: cv.isDefault,
                     createdAt: cv.createdAt,
                 },
