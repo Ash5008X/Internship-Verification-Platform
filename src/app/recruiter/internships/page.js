@@ -446,7 +446,11 @@ export default function RecruiterInternshipsPage() {
     }
 
     function openEditModal(internship) {
-        if (!["draft", "active"].includes(internship.status)) {
+        const canResolvePendingReview =
+            internship.status === "pending" &&
+            internship.riskAssessment?.decision === "needs_review";
+
+        if (!["draft", "active"].includes(internship.status) && !canResolvePendingReview) {
             return;
         }
 
@@ -630,11 +634,17 @@ export default function RecruiterInternshipsPage() {
 
         try {
             const isEditing = Boolean(editingInternship);
+            const isResubmission =
+                isEditing &&
+                editingInternship.status === "pending" &&
+                editingInternship.riskAssessment?.decision === "needs_review";
 
             const response = await fetch(
-                isEditing
-                    ? `/api/internships/${editingInternship._id}`
-                    : "/api/internships",
+                isResubmission
+                    ? `/api/internships/${editingInternship._id}/resubmit`
+                    : isEditing
+                        ? `/api/internships/${editingInternship._id}`
+                        : "/api/internships",
                 {
                     method: isEditing ? "PATCH" : "POST",
                     credentials: "include",
@@ -646,7 +656,9 @@ export default function RecruiterInternshipsPage() {
             );
 
             const result = await readApiResponse(response);
-            const savedInternship = result.data;
+            const savedInternship = isResubmission
+                ? result.data?.internship
+                : result.data;
 
             if (!savedInternship?._id) {
                 throw new Error(
@@ -654,7 +666,11 @@ export default function RecruiterInternshipsPage() {
                 );
             }
 
-            if (shouldSubmit) {
+            if (isResubmission) {
+                setSuccessMessage(
+                    result.message || "Updated listing resubmitted for automated assessment."
+                );
+            } else if (shouldSubmit) {
                 const submitResponse = await fetch(
                     `/api/internships/${savedInternship._id}/submit`,
                     {
@@ -777,7 +793,7 @@ export default function RecruiterInternshipsPage() {
         {
             label: "Pending Review",
             value: stats.pending,
-            description: "Awaiting assessment",
+            description: "Assessment or recruiter action required",
             accent: "bg-amber-500/10 text-amber-600",
             icon: (
                 <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
@@ -1027,7 +1043,8 @@ export default function RecruiterInternshipsPage() {
 
                                                     <td className="px-5 py-4">
                                                         <div className="flex items-center justify-end gap-2">
-                                                            {["draft", "active"].includes(internship.status) && (
+                                                            {(["draft", "active"].includes(internship.status) ||
+                                                                (internship.status === "pending" && internship.riskAssessment?.decision === "needs_review")) && (
                                                                 <button
                                                                     type="button"
                                                                     onClick={(event) => {
@@ -1036,7 +1053,7 @@ export default function RecruiterInternshipsPage() {
                                                                     }}
                                                                     className="rounded-md border border-border px-3 py-1.5 font-ui text-xs font-semibold text-text-secondary transition hover:bg-surface-alt"
                                                                 >
-                                                                    Edit
+                                                                    {internship.status === "pending" ? "Correct & Resubmit" : "Edit"}
                                                                 </button>
                                                             )}
 
@@ -1141,7 +1158,8 @@ export default function RecruiterInternshipsPage() {
                                         </div>
 
                                         <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-3">
-                                            {["draft", "active"].includes(internship.status) && (
+                                            {(["draft", "active"].includes(internship.status) ||
+                                                (internship.status === "pending" && internship.riskAssessment?.decision === "needs_review")) && (
                                                 <button
                                                     type="button"
                                                     onClick={(event) => {
@@ -1150,7 +1168,7 @@ export default function RecruiterInternshipsPage() {
                                                     }}
                                                     className="rounded-md border border-border px-3 py-2 font-ui text-xs font-semibold text-text-secondary hover:bg-surface-alt"
                                                 >
-                                                    Edit
+                                                    {internship.status === "pending" ? "Correct & Resubmit" : "Edit"}
                                                 </button>
                                             )}
 
@@ -1284,13 +1302,17 @@ export default function RecruiterInternshipsPage() {
                                 </div>
 
                                 <h2 className="font-display text-xl font-bold text-text sm:text-2xl">
-                                    {editingInternship
-                                        ? "Edit Internship"
-                                        : "Create an Internship"}
+                                    {editingInternship?.status === "pending"
+                                        ? "Correct Internship"
+                                        : editingInternship
+                                            ? "Edit Internship"
+                                            : "Create an Internship"}
                                 </h2>
 
                                 <p className="mt-1 font-ui text-xs text-text-secondary">
-                                    Provide accurate details about this opportunity.
+                                    {editingInternship?.status === "pending"
+                                        ? "Update the flagged information and resubmit for a fresh automated assessment."
+                                        : "Provide accurate details about this opportunity."}
                                 </p>
                             </div>
 
@@ -1313,6 +1335,24 @@ export default function RecruiterInternshipsPage() {
                             className="relative flex max-h-[calc(94vh-90px)] flex-col"
                         >
                             <div className="flex-1 space-y-7 overflow-y-auto px-5 py-6 sm:px-8">
+                                {editingInternship?.status === "pending" &&
+                                    editingInternship?.riskAssessment?.decision === "needs_review" && (
+                                        <div className="rounded-xl border border-amber-500/25 bg-amber-500/5 p-4">
+                                            <h3 className="font-ui text-sm font-bold text-amber-700">
+                                                Automated assessment needs changes
+                                            </h3>
+                                            <p className="mt-1 font-ui text-xs leading-5 text-text-secondary">
+                                                Correct the flagged details below. The exact assessment information has also been sent to your registered email.
+                                            </p>
+                                            {editingInternship.riskAssessment.reasons?.length > 0 && (
+                                                <ul className="mt-3 list-disc space-y-1 pl-5 font-ui text-xs text-text-secondary">
+                                                    {editingInternship.riskAssessment.reasons.map((reason, index) => (
+                                                        <li key={`${index}-${reason}`}>{reason}</li>
+                                                    ))}
+                                                </ul>
+                                            )}
+                                        </div>
+                                    )}
 
                                 {/* Basic information */}
                                 <section className="space-y-4">
@@ -1632,9 +1672,11 @@ export default function RecruiterInternshipsPage() {
                             {/* Footer */}
                             <div className="flex flex-col gap-3 border-t border-border/70 bg-surface/90 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-8">
                                 <p className="font-ui text-[10px] text-text-muted">
-                                    {editingInternship
-                                        ? "Editing an active listing returns it to draft for reassessment."
-                                        : "New internships are saved as drafts first."}
+                                    {editingInternship?.status === "pending"
+                                        ? "Submit your corrections for a fresh automated assessment. You can also withdraw this listing."
+                                        : editingInternship
+                                            ? "Editing an active listing returns it to draft for reassessment."
+                                            : "New internships are saved as drafts first."}
                                 </p>
 
                                 <div className="flex flex-wrap items-center justify-end gap-2">
@@ -1647,13 +1689,15 @@ export default function RecruiterInternshipsPage() {
                                         Cancel
                                     </button>
 
-                                    <button
-                                        type="submit"
-                                        disabled={saving}
-                                        className="rounded-xl border border-primary/20 px-4 py-2.5 font-ui text-xs font-bold text-primary hover:bg-rose-soft disabled:opacity-50"
-                                    >
-                                        {saving ? "Saving..." : "Save Draft"}
-                                    </button>
+                                    {editingInternship?.status !== "pending" && (
+                                        <button
+                                            type="submit"
+                                            disabled={saving}
+                                            className="rounded-xl border border-primary/20 px-4 py-2.5 font-ui text-xs font-bold text-primary hover:bg-rose-soft disabled:opacity-50"
+                                        >
+                                            {saving ? "Saving..." : "Save Draft"}
+                                        </button>
+                                    )}
 
                                     <button
                                         type="button"
@@ -1661,7 +1705,8 @@ export default function RecruiterInternshipsPage() {
                                         onClick={() => saveInternship(true)}
                                         className="rounded-xl bg-primary px-4 py-2.5 font-ui text-xs font-bold text-white hover:opacity-90 disabled:opacity-50"
                                     >
-                                        {saving ? "Submitting..." : "Save & Submit"}
+                                        {saving ? "Submitting..." :
+                                            editingInternship?.status === "pending" ? "Save & Resubmit" : "Save & Submit"}
                                     </button>
                                 </div>
                             </div>
