@@ -8,6 +8,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 import Application from "@/models/Application";
 import Internship from "@/models/Internship";
 import CV from "@/models/CV";
+import { notifyUser } from "@/lib/notifications/notificationService";
 
 export async function GET() {
   try {
@@ -186,6 +187,31 @@ export async function POST(request) {
       appliedAt: new Date(),
       notes: notes.trim(),
     });
+
+    const recruiterId = internship.createdBy;
+    const eventKey = `application-submitted:${application._id}`;
+    await notifyUser({
+      recipientId: user._id,
+      event: "application_submitted",
+      type: "application_update",
+      title: "Application submitted",
+      message: `Your application for ${internship.title} was recorded successfully.`,
+      entityType: "application",
+      entityId: application._id,
+      dedupeKey: `${eventKey}:student`,
+    });
+    if (recruiterId) {
+      await notifyUser({
+        recipientId: recruiterId,
+        event: "application_submitted",
+        type: "application_update",
+        title: "New internship application",
+        message: `A student has applied for ${internship.title}.`,
+        entityType: "application",
+        entityId: application._id,
+        dedupeKey: `${eventKey}:recruiter`,
+      });
+    }
 
     return NextResponse.json(
       {

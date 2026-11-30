@@ -8,6 +8,7 @@ import { getRecruiterCompany } from "@/lib/auth/getRecruiterCompany";
 
 import Application from "@/models/Application";
 import Internship from "@/models/Internship";
+import { notifyUser } from "@/lib/notifications/notificationService";
 
 const ALLOWED_STATUSES = [
     "applied",
@@ -279,9 +280,31 @@ export async function PATCH(request, { params }) {
             );
         }
 
+        const previousStatus = application.status;
         application.status = body.status;
 
         await application.save();
+
+        if (previousStatus !== body.status) {
+            const studentId = application.userId?._id || application.userId;
+            const internshipTitle = application.internshipId?.title || "your internship application";
+            const statusLabels = {
+                applied: "Application received",
+                interviewing: "Application moved to interview",
+                offered: "You received an offer",
+                rejected: "Application not selected",
+            };
+            await notifyUser({
+                recipientId: studentId,
+                event: "application_status",
+                type: "application_update",
+                title: statusLabels[body.status] || "Application updated",
+                message: `Your application for ${internshipTitle} is now ${body.status}.`,
+                entityType: "application",
+                entityId: application._id,
+                dedupeKey: `application-status:${application._id}:${body.status}:${application.updatedAt?.getTime?.() || Date.now()}`,
+            });
+        }
 
         const updatedApplication = await getOwnedApplication(
             applicationId,

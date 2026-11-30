@@ -5,6 +5,8 @@ import mongoose from "mongoose";
 import { connectDB } from "@/config/db";
 import { getCurrentUser } from "@/lib/auth/session";
 import Application from "@/models/Application";
+import Internship from "@/models/Internship";
+import { notifyUser } from "@/lib/notifications/notificationService";
 
 export async function PATCH(request, { params }) {
   try {
@@ -68,6 +70,22 @@ export async function PATCH(request, { params }) {
 
     application.status = "withdrawn";
     await application.save();
+
+    const internship = await Internship.findById(application.internshipId)
+      .select("title createdBy")
+      .lean();
+    if (internship?.createdBy) {
+      await notifyUser({
+        recipientId: internship.createdBy,
+        event: "application_withdrawn",
+        type: "application_update",
+        title: "Application withdrawn",
+        message: `A student withdrew their application for ${internship.title}.`,
+        entityType: "application",
+        entityId: application._id,
+        dedupeKey: `application-withdrawn:${application._id}`,
+      });
+    }
 
     return NextResponse.json({
       success: true,

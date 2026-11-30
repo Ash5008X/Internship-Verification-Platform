@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import SettingsSection from "@/components/shared/SettingsSection";
 import Toggle from "@/components/ui/Toggle";
 
@@ -14,11 +14,40 @@ export default function RecruiterSettingsPage() {
     profileVisibility: true,
   });
 
-  function updateSetting(key, value) {
-    setSettings((previous) => ({
-      ...previous,
-      [key]: value,
-    }));
+  useEffect(() => {
+    let active = true;
+    fetch("/api/notification-preferences", { credentials: "include", cache: "no-store" })
+      .then((response) => response.json())
+      .then((result) => {
+        if (active && result.success && result.data) {
+          setSettings((previous) => ({ ...previous, ...result.data }));
+        }
+      })
+      .catch((error) => console.error("Notification preferences load failed:", error));
+    return () => { active = false; };
+  }, []);
+
+  async function updateSetting(key, value) {
+    setSettings((previous) => ({ ...previous, [key]: value }));
+    const persistedKeys = [
+      "emailApplications", "applicationStatus", "emailUpdates",
+      "emailFeedback", "experienceUpdates", "internshipRecommendations",
+      "browserNotifications",
+    ];
+    if (!persistedKeys.includes(key)) return;
+    try {
+      const response = await fetch("/api/notification-preferences", {
+        method: "PATCH",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ [key]: value }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.message || "Unable to save preference.");
+    } catch (error) {
+      console.error("Notification preference save failed:", error);
+      setSettings((previous) => ({ ...previous, [key]: !value }));
+    }
   }
 
   return (

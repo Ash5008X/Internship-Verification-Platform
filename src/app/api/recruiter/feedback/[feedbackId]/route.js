@@ -5,7 +5,7 @@ import { connectDB } from "@/config/db";
 import { requireRecruiter } from "@/lib/auth/requireRecruiter";
 import { getRecruiterCompany } from "@/lib/auth/getRecruiterCompany";
 import StudentExperience from "@/models/StudentExperience";
-import Notification from "@/models/Notification";
+import { notifyUser } from "@/lib/notifications/notificationService";
 
 export async function PATCH(request, { params }) {
     try {
@@ -83,13 +83,15 @@ export async function PATCH(request, { params }) {
         await feedback.save();
 
         if (isNewReply) {
-            await Notification.create({
-                userId: feedback.studentId,
+            await notifyUser({
+                recipientId: feedback.studentId,
+                event: "feedback_replied",
                 type: "experience_update",
                 title: "Recruiter replied to your feedback",
                 message: `${company.name || "The company"} has responded to your experience.`,
                 entityType: "experience",
                 entityId: feedback._id,
+                dedupeKey: `feedback-reply:${feedback._id}:${Buffer.from(reply).toString("base64url").slice(0, 24)}`,
             });
         }
 

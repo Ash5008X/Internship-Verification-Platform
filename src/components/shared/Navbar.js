@@ -155,6 +155,24 @@ const studentInitial = studentName.trim().charAt(0).toUpperCase() || "S";
     }
   }
 
+  async function handleMarkOneAsRead(notification) {
+    if (!notification?._id || notification.isRead) return;
+    try {
+      const response = await fetch(`/api/notifications/${notification._id}`, {
+        method: "PATCH",
+        credentials: "include",
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.message || "Unable to mark notification as read.");
+      setNotifications((previous) => previous.map((item) =>
+        item._id === notification._id ? { ...item, isRead: true, readAt: new Date().toISOString() } : item
+      ));
+      setUnreadCount((previous) => Math.max(0, previous - 1));
+    } catch (error) {
+      console.error("Mark notification as read error:", error);
+    }
+  }
+
   function toggleTheme() {
     const nextTheme = theme === "light" ? "dark" : "light";
 
@@ -349,6 +367,8 @@ const studentInitial = studentName.trim().charAt(0).toUpperCase() || "S";
                   notifications.map((notification) => (
                     <div
                       key={notification._id}
+                      onClick={() => handleMarkOneAsRead(notification)}
+                      role="button"
                       className={`flex gap-3 px-4 py-3 border-b border-border last:border-0 transition-colors ${
                         !notification.isRead ? "bg-primary/5" : "hover:bg-surface-alt"
                       }`}

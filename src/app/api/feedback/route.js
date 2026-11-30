@@ -8,6 +8,7 @@ import StudentExperience from "@/models/StudentExperience";
 import Application from "@/models/Application";
 import Internship from "@/models/Internship";
 import Company from "@/models/Company";
+import { notifyUser } from "@/lib/notifications/notificationService";
 
 const VALID_STATUSES = [
     "applied",
@@ -326,6 +327,20 @@ export async function POST(request) {
             rating: numericRating,
             moderationStatus: "approved",
         });
+
+        const companyOwner = await Company.findById(feedback.companyId).select("createdBy").lean();
+        if (companyOwner?.createdBy) {
+            await notifyUser({
+                recipientId: companyOwner.createdBy,
+                event: "feedback_submitted",
+                type: "experience_update",
+                title: "New student experience submitted",
+                message: `A student submitted experience feedback for ${application.internshipId.title || "an internship"}.`,
+                entityType: "experience",
+                entityId: feedback._id,
+                dedupeKey: `feedback-submitted:${feedback._id}`,
+            });
+        }
 
         const populated = await StudentExperience.findById(feedback._id)
             .populate({

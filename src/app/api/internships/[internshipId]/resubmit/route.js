@@ -6,6 +6,7 @@ import RiskAssessment from "@/models/RiskAssessment";
 import { requireRecruiter } from "@/lib/auth/requireRecruiter";
 import { getRecruiterCompany } from "@/lib/auth/getRecruiterCompany";
 import { assessInternship } from "@/lib/verification/verificationService";
+import { notifyUser } from "@/lib/notifications/notificationService";
 
 const ALLOWED_FIELDS = [
     "title", "description", "category", "requiredSkills", "preferredSkills",
@@ -120,6 +121,29 @@ export async function PATCH(request, { params }) {
 
         const result = await assessInternship(String(updatedInternship._id), { assessedBy: user._id });
         const decision = result.assessment.decision;
+        if (decision === "approved") {
+            await notifyUser({
+                recipientId: user._id,
+                event: "internship_approved",
+                type: "verification_update",
+                title: "Internship verified and published",
+                message: `Your corrected internship "${updatedInternship.title}" has passed automated verification and is now published.`,
+                entityType: "internship",
+                entityId: updatedInternship._id,
+                dedupeKey: `internship-approved:${result.assessment._id}`,
+            });
+        } else if (decision === "rejected") {
+            await notifyUser({
+                recipientId: user._id,
+                event: "internship_rejected",
+                type: "risk_alert",
+                title: "Internship listing rejected",
+                message: `Your corrected internship "${updatedInternship.title}" was rejected by automated risk assessment. Review the assessment details in your recruiter dashboard.`,
+                entityType: "internship",
+                entityId: updatedInternship._id,
+                dedupeKey: `internship-rejected:${result.assessment._id}`,
+            });
+        }
         const message = decision === "approved"
             ? "Your updated internship has been approved and published."
             : decision === "rejected"

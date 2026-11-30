@@ -7,6 +7,7 @@ import Internship from "@/models/Internship";
 import { requireRecruiter } from "@/lib/auth/requireRecruiter";
 import { getRecruiterCompany } from "@/lib/auth/getRecruiterCompany";
 import { assessInternship } from "@/lib/verification/verificationService";
+import { notifyUser } from "@/lib/notifications/notificationService";
 
 export async function POST(request, { params }) {
     try {
@@ -108,6 +109,29 @@ export async function POST(request, { params }) {
         const assessmentResult = await assessInternship(internshipId, {
             assessedBy: user._id,
         });
+        if (assessmentResult.assessment.decision === "approved") {
+            await notifyUser({
+                recipientId: user._id,
+                event: "internship_approved",
+                type: "verification_update",
+                title: "Internship verified and published",
+                message: `Your internship "${internship.title}" has passed automated verification and is now published.`,
+                entityType: "internship",
+                entityId: internship._id,
+                dedupeKey: `internship-approved:${assessmentResult.assessment._id}`,
+            });
+        } else if (assessmentResult.assessment.decision === "rejected") {
+            await notifyUser({
+                recipientId: user._id,
+                event: "internship_rejected",
+                type: "risk_alert",
+                title: "Internship listing rejected",
+                message: `Your internship "${internship.title}" was rejected by automated risk assessment. Review the assessment details in your recruiter dashboard.`,
+                entityType: "internship",
+                entityId: internship._id,
+                dedupeKey: `internship-rejected:${assessmentResult.assessment._id}`,
+            });
+        }
 
         const updatedInternship = await Internship.findById(internshipId);
 

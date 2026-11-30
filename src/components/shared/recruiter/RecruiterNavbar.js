@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -14,12 +13,14 @@ export default function RecruiterNavbar({
   onToggleMobileSidebar,
 }) {
   const router = useRouter();
+
   const [menuOpen, setMenuOpen] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [notificationsLoading, setNotificationsLoading] = useState(true);
   const [markingRead, setMarkingRead] = useState(false);
+  const [markingNotificationId, setMarkingNotificationId] = useState(null);
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
   const [theme, setTheme] = useState("light");
@@ -37,17 +38,20 @@ export default function RecruiterNavbar({
   const recruiterInitial =
     recruiterName.trim().charAt(0).toUpperCase() || "R";
 
+  // Initialize theme
   useEffect(() => {
     const savedTheme = localStorage.getItem("interncheck-theme");
     const initialTheme = savedTheme === "dark" ? "dark" : "light";
 
     queueMicrotask(() => setTheme(initialTheme));
+
     document.documentElement.classList.toggle(
       "dark",
       initialTheme === "dark"
     );
   }, []);
 
+  // Fetch notifications and poll every 15 seconds
   useEffect(() => {
     let active = true;
 
@@ -71,17 +75,23 @@ export default function RecruiterNavbar({
       } catch (error) {
         console.error("Notification fetch error:", error);
       } finally {
-        if (active) setNotificationsLoading(false);
+        if (active) {
+          setNotificationsLoading(false);
+        }
       }
     }
 
     fetchNotifications();
 
+    const intervalId = setInterval(fetchNotifications, 15000);
+
     return () => {
       active = false;
+      clearInterval(intervalId);
     };
   }, []);
 
+  // Handle outside clicks and Escape key
   useEffect(() => {
     function handleOutsideClick(event) {
       if (menuRef.current && !menuRef.current.contains(event.target)) {
@@ -112,6 +122,7 @@ export default function RecruiterNavbar({
     };
   }, []);
 
+  // Mark all notifications as read
   async function handleMarkAllAsRead() {
     if (markingRead || unreadCount === 0) return;
 
@@ -145,6 +156,56 @@ export default function RecruiterNavbar({
     }
   }
 
+  // Mark an individual notification as read
+  async function handleMarkAsRead(notificationId) {
+    if (!notificationId || markingNotificationId) return;
+
+    const notification = notifications.find(
+      (item) => item._id === notificationId
+    );
+
+    if (!notification || notification.isRead) return;
+
+    setMarkingNotificationId(notificationId);
+
+    try {
+      const response = await fetch(
+        `/api/notifications/${notificationId}`,
+        {
+          method: "PATCH",
+          credentials: "include",
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(
+          result.message || "Unable to mark notification as read."
+        );
+      }
+
+      setNotifications((previous) =>
+        previous.map((item) =>
+          item._id === notificationId
+            ? {
+                ...item,
+                isRead: true,
+                readAt: new Date().toISOString(),
+              }
+            : item
+        )
+      );
+
+      setUnreadCount((previous) => Math.max(0, previous - 1));
+    } catch (error) {
+      console.error("Mark notification as read error:", error);
+    } finally {
+      setMarkingNotificationId(null);
+    }
+  }
+
+  // Toggle light/dark theme
   function toggleTheme() {
     const nextTheme = theme === "light" ? "dark" : "light";
 
@@ -157,6 +218,7 @@ export default function RecruiterNavbar({
     );
   }
 
+  // Logout
   async function handleLogout() {
     if (loggingOut) return;
 
@@ -244,6 +306,7 @@ export default function RecruiterNavbar({
 
         {/* Right: Notifications and account */}
         <div className="flex items-center gap-3">
+          {/* Notifications */}
           <div className="relative" ref={notificationRef}>
             <div className="relative">
               <IconButton
@@ -283,6 +346,7 @@ export default function RecruiterNavbar({
                     <h3 className="text-sm font-semibold text-text">
                       Notifications
                     </h3>
+
                     <p className="text-xs text-text-muted mt-0.5">
                       {unreadCount > 0
                         ? `${unreadCount} unread notifications`
@@ -312,6 +376,7 @@ export default function RecruiterNavbar({
                       <p className="text-sm font-medium text-text">
                         No notifications yet
                       </p>
+
                       <p className="text-xs text-text-muted mt-1">
                         We&apos;ll let you know when something happens.
                       </p>
@@ -320,10 +385,28 @@ export default function RecruiterNavbar({
                     notifications.map((notification) => (
                       <div
                         key={notification._id}
+                        role={!notification.isRead ? "button" : undefined}
+                        tabIndex={!notification.isRead ? 0 : undefined}
+                        onClick={() =>
+                          handleMarkAsRead(notification._id)
+                        }
+                        onKeyDown={(event) => {
+                          if (
+                            !notification.isRead &&
+                            (event.key === "Enter" || event.key === " ")
+                          ) {
+                            event.preventDefault();
+                            handleMarkAsRead(notification._id);
+                          }
+                        }}
                         className={`flex gap-3 px-4 py-3 border-b border-border last:border-0 transition-colors ${
                           !notification.isRead
-                            ? "bg-primary/5"
+                            ? "bg-primary/5 cursor-pointer hover:bg-primary/10"
                             : "hover:bg-surface-alt"
+                        } ${
+                          markingNotificationId === notification._id
+                            ? "opacity-60"
+                            : ""
                         }`}
                       >
                         <div className="flex-1 min-w-0">
@@ -342,7 +425,9 @@ export default function RecruiterNavbar({
                           </p>
 
                           <p className="mt-2 text-[11px] text-text-muted">
-                            {new Date(notification.createdAt).toLocaleString()}
+                            {new Date(
+                              notification.createdAt
+                            ).toLocaleString()}
                           </p>
                         </div>
                       </div>
@@ -356,97 +441,149 @@ export default function RecruiterNavbar({
           <div className="h-6 w-px bg-border hidden sm:block" />
 
           {/* Recruiter account dropdown */}
-          {isLoading ? <AccountSkeleton /> : (
-          <div className="relative" ref={menuRef}>
-            <button
-              type="button"
-              onClick={() => {
-                setMenuOpen((previous) => !previous);
-                setNotificationOpen(false);
-                setLogoutError("");
-              }}
-              aria-expanded={menuOpen}
-              aria-haspopup="menu"
-              className="flex items-center gap-2.5 pl-1 py-1 pr-2 rounded-[var(--radius-md)] hover:bg-surface-alt transition-colors cursor-pointer select-none border border-transparent hover:border-border"
-            >
-              <Avatar
-                name={recruiterName}
-                initials={recruiterInitial}
-                src={
-                  recruiter?.avatarUrl ||
-                  recruiter?.profile?.avatarUrl ||
-                  recruiter?.user?.avatarUrl
-                }
-                size="sm"
-                variant="brand"
-                className="rounded-full"
-              />
-
-              <div className="hidden sm:flex flex-col text-left">
-                <span className="font-ui font-bold text-xs text-text leading-tight">
-                  {recruiterName}
-                </span>
-                <span className="font-ui text-[11px] text-text-muted leading-tight">
-                  Recruiter
-                </span>
-              </div>
-
-              <svg
-                className={`w-3.5 h-3.5 text-text-muted ml-0.5 transition-transform duration-200 ${
-                  menuOpen ? "rotate-180" : ""
-                }`}
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2}
+          {isLoading ? (
+            <AccountSkeleton />
+          ) : (
+            <div className="relative" ref={menuRef}>
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen((previous) => !previous);
+                  setNotificationOpen(false);
+                  setLogoutError("");
+                }}
+                aria-expanded={menuOpen}
+                aria-haspopup="menu"
+                className="flex items-center gap-2.5 pl-1 py-1 pr-2 rounded-[var(--radius-md)] hover:bg-surface-alt transition-colors cursor-pointer select-none border border-transparent hover:border-border"
               >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M19.5 8.25l-7.5 7.5-7.5-7.5"
+                <Avatar
+                  name={recruiterName}
+                  initials={recruiterInitial}
+                  src={
+                    recruiter?.avatarUrl ||
+                    recruiter?.profile?.avatarUrl ||
+                    recruiter?.user?.avatarUrl
+                  }
+                  size="sm"
+                  variant="brand"
+                  className="rounded-full"
                 />
-              </svg>
-            </button>
 
-            {menuOpen && (
-              <div
-                role="menu"
-                className="absolute right-0 top-full mt-2 w-56 rounded-xl border border-border bg-surface shadow-xl overflow-hidden z-50"
-              >
-                <div className="px-4 py-3 border-b border-border">
-                  <p className="text-sm font-semibold text-text truncate">
+                <div className="hidden sm:flex flex-col text-left">
+                  <span className="font-ui font-bold text-xs text-text leading-tight">
                     {recruiterName}
-                  </p>
-                  <p className="text-xs text-text-muted">
-                    Recruiter account
-                  </p>
+                  </span>
+
+                  <span className="font-ui text-[11px] text-text-muted leading-tight">
+                    Recruiter
+                  </span>
                 </div>
 
-                <div className="p-1.5">
-                  <Link
-                    href="/recruiter/profile"
-                    role="menuitem"
-                    onClick={() => setMenuOpen(false)}
-                    className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-text hover:bg-surface-alt transition-colors"
-                  >
-                    <svg
-                      className="w-5 h-5 text-primary"
-                      viewBox="0 0 24 24"
-                      fill="currentColor"
-                    >
-                      <path d="M12 12a4.5 4.5 0 100-9 4.5 4.5 0 000 9zm0 2c-4.42 0-8 2.24-8 5v2h16v-2c0-2.76-3.58-5-8-5z" />
-                    </svg>
-                    Profile
-                  </Link>
+                <svg
+                  className={`w-3.5 h-3.5 text-text-muted ml-0.5 transition-transform duration-200 ${
+                    menuOpen ? "rotate-180" : ""
+                  }`}
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M19.5 8.25l-7.5 7.5-7.5-7.5"
+                  />
+                </svg>
+              </button>
 
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={themeReady ? toggleTheme : undefined}
-                    disabled={!themeReady}
-                    className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-text hover:bg-surface-alt transition-colors disabled:opacity-60"
-                  >
-                    {theme === "dark" ? (
+              {menuOpen && (
+                <div
+                  role="menu"
+                  className="absolute right-0 top-full mt-2 w-56 rounded-xl border border-border bg-surface shadow-xl overflow-hidden z-50"
+                >
+                  <div className="px-4 py-3 border-b border-border">
+                    <p className="text-sm font-semibold text-text truncate">
+                      {recruiterName}
+                    </p>
+
+                    <p className="text-xs text-text-muted">
+                      Recruiter account
+                    </p>
+                  </div>
+
+                  <div className="p-1.5">
+                    <Link
+                      href="/recruiter/profile"
+                      role="menuitem"
+                      onClick={() => setMenuOpen(false)}
+                      className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-text hover:bg-surface-alt transition-colors"
+                    >
+                      <svg
+                        className="w-5 h-5 text-primary"
+                        viewBox="0 0 24 24"
+                        fill="currentColor"
+                      >
+                        <path d="M12 12a4.5 4.5 0 100-9 4.5 4.5 0 000 9zm0 2c-4.42 0-8 2.24-8 5v2h16v-2c0-2.76-3.58-5-8-5z" />
+                      </svg>
+
+                      Profile
+                    </Link>
+
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={themeReady ? toggleTheme : undefined}
+                      disabled={!themeReady}
+                      className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-text hover:bg-surface-alt transition-colors disabled:opacity-60"
+                    >
+                      {theme === "dark" ? (
+                        <svg
+                          className="w-5 h-5 text-text-secondary"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth={1.8}
+                        >
+                          <circle cx="12" cy="12" r="4" />
+                          <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
+                        </svg>
+                      ) : (
+                        <svg
+                          className="w-5 h-5 text-text-secondary"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth={1.8}
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M20.5 15.5A8.5 8.5 0 018.5 3.5 8.5 8.5 0 1020.5 15.5z"
+                          />
+                        </svg>
+                      )}
+
+                      <span className="flex-1 text-left">Appearance</span>
+
+                      <span
+                        className={`relative w-9 h-5 rounded-full transition-colors ${
+                          theme === "dark" ? "bg-primary" : "bg-border"
+                        }`}
+                      >
+                        <span
+                          className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${
+                            theme === "dark" ? "translate-x-4" : ""
+                          }`}
+                        />
+                      </span>
+                    </button>
+
+                    <Link
+                      href="/recruiter/settings"
+                      role="menuitem"
+                      onClick={() => setMenuOpen(false)}
+                      className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-text hover:bg-surface-alt transition-colors"
+                    >
                       <svg
                         className="w-5 h-5 text-text-secondary"
                         viewBox="0 0 24 24"
@@ -454,97 +591,52 @@ export default function RecruiterNavbar({
                         stroke="currentColor"
                         strokeWidth={1.8}
                       >
-                        <circle cx="12" cy="12" r="4" />
-                        <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
+                        <circle cx="12" cy="12" r="3" />
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1-1.5 2.6-.2-.1a1.7 1.7 0 00-1.8.3l-.1.1h-3l-.1-.2a1.7 1.7 0 00-1.5-1l-.2.1-2.6-1.5.1-.2a1.7 1.7 0 00-.3-1.8l-.1-.1v-3l.2-.1a1.7 1.7 0 001-1.5l-.1-.2 1.5-2.6.2.1a1.7 1.7 0 001.8-.3l.1-.1h3l.1.2a1.7 1.7 0 001.5 1l.2-.1 2.6 1.5-.1.2a1.7 1.7 0 00.3 1.8l.1.1v3z"
+                        />
                       </svg>
-                    ) : (
+
+                      Settings
+                    </Link>
+                  </div>
+
+                  {logoutError && (
+                    <p className="px-4 pb-2 text-xs text-danger">
+                      {logoutError}
+                    </p>
+                  )}
+
+                  <div className="border-t border-border p-1.5">
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={handleLogout}
+                      disabled={loggingOut}
+                      className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-danger hover:bg-danger/5 transition-colors disabled:opacity-60"
+                    >
                       <svg
-                        className="w-5 h-5 text-text-secondary"
+                        className="w-5 h-5"
                         viewBox="0 0 24 24"
                         fill="none"
                         stroke="currentColor"
-                        strokeWidth={1.8}
+                        strokeWidth={2}
                       >
                         <path
                           strokeLinecap="round"
                           strokeLinejoin="round"
-                          d="M20.5 15.5A8.5 8.5 0 018.5 3.5 8.5 8.5 0 1020.5 15.5z"
+                          d="M10 17l5-5-5-5m5 5H3m9-9h6a3 3 0 013 3v12a3 3 0 01-3 3h-6"
                         />
                       </svg>
-                    )}
 
-                    <span className="flex-1 text-left">Appearance</span>
-
-                    <span
-                      className={`relative w-9 h-5 rounded-full transition-colors ${
-                        theme === "dark" ? "bg-primary" : "bg-border"
-                      }`}
-                    >
-                      <span
-                        className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${
-                          theme === "dark" ? "translate-x-4" : ""
-                        }`}
-                      />
-                    </span>
-                  </button>
-
-                  <Link
-                    href="/recruiter/settings"
-                    role="menuitem"
-                    onClick={() => setMenuOpen(false)}
-                    className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-text hover:bg-surface-alt transition-colors"
-                  >
-                    <svg
-                      className="w-5 h-5 text-text-secondary"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth={1.8}
-                    >
-                      <circle cx="12" cy="12" r="3" />
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1-1.5 2.6-.2-.1a1.7 1.7 0 00-1.8.3l-.1.1h-3l-.1-.2a1.7 1.7 0 00-1.5-1l-.2.1-2.6-1.5.1-.2a1.7 1.7 0 00-.3-1.8l-.1-.1v-3l.2-.1a1.7 1.7 0 001-1.5l-.1-.2 1.5-2.6.2.1a1.7 1.7 0 001.8-.3l.1-.1h3l.1.2a1.7 1.7 0 001.5 1l.2-.1 2.6 1.5-.1.2a1.7 1.7 0 00.3 1.8l.1.1v3z"
-                      />
-                    </svg>
-                    Settings
-                  </Link>
+                      {loggingOut ? "Logging out..." : "Logout"}
+                    </button>
+                  </div>
                 </div>
-
-                {logoutError && (
-                  <p className="px-4 pb-2 text-xs text-danger">
-                    {logoutError}
-                  </p>
-                )}
-
-                <div className="border-t border-border p-1.5">
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={handleLogout}
-                    disabled={loggingOut}
-                    className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-danger hover:bg-danger/5 transition-colors disabled:opacity-60"
-                  >
-                    <svg
-                      className="w-5 h-5"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth={2}
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M10 17l5-5-5-5m5 5H3m9-9h6a3 3 0 013 3v12a3 3 0 01-3 3h-6"
-                      />
-                    </svg>
-                    {loggingOut ? "Logging out..." : "Logout"}
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
+              )}
+            </div>
           )}
         </div>
       </div>
