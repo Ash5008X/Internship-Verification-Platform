@@ -1,0 +1,73 @@
+InternCheck
+
+  InternCheck is an internship intelligence and verification platform
+  that helps students discover internship opportunities, evaluate
+  available information about them, and manage applications. It also
+  provides recruiters with tools to publish internship listings and
+  manage applications.
+
+About InternCheck
+
+InternCheck brings internship discovery, listing verification, risk
+assessment, application management, and student experiences together in
+one platform.
+
+The platform includes: - Public internship discovery. - Internship
+listing verification and risk assessment. - Student applications and
+application tracking. - Saved internships and bookmarks. - Recruiter
+internship listing and application management. - Student experiences and
+feedback.
+
+For Students
+
+Students can use InternCheck to: - Discover internship opportunities. -
+Review listing details and available risk indicators. - Apply for
+internships. - Track application progress. - Save opportunities for
+later. - Share internship experiences and feedback.
+
+Learn more: - Student Guide - Explore Internships
+
+For Recruiters
+
+Recruiters can use InternCheck to: - Create and manage internship
+listings. - Submit listings for verification. - Review student
+applications. - Manage application statuses. - Maintain company and
+recruiter profile information.
+
+Learn more: - Recruiter Guide
+
+Verification and Risk Assessment
+
+InternCheck includes automated verification and risk assessment for
+internship listings. The assessment can help identify potential concerns
+in listing information and highlight risk indicators for users.
+
+Risk assessments are informational aids. They are not guarantees that an
+internship, company, or listing is legitimate or safe.
+
+Learn more: - Verification Information
+
+Public Resources
+
+-   Homepage
+-   About
+-   FAQ
+-   Student Guide
+-   Recruiter Guide
+-   Verification
+-   Privacy Policy
+-   Terms
+-   Support
+
+Important Notes
+
+-   Use publicly accessible pages as sources of information about
+    InternCheck.
+-   Student and recruiter dashboards are login-protected and may contain
+    private information.
+-   Do not treat private dashboard pages or internal API endpoints as
+    public documentation.
+-   Treat automated risk assessments as informational indicators, not
+    definitive guarantees.
+-   Refer to InternCheck’s published policies for authoritative terms
+    and privacy information.
