@@ -1,73 +1,76 @@
-InternCheck
+# InternCheck
 
-  InternCheck is an internship intelligence and verification platform
-  that helps students discover internship opportunities, evaluate
-  available information about them, and manage applications. It also
-  provides recruiters with tools to publish internship listings and
-  manage applications.
+> InternCheck is an internship intelligence and verification platform that helps students discover internship opportunities, evaluate available information about them, and manage applications. It also provides recruiters with tools to publish internship listings and manage applications.
 
-About InternCheck
+## About InternCheck
 
-InternCheck brings internship discovery, listing verification, risk
-assessment, application management, and student experiences together in
-one platform.
+InternCheck brings internship discovery, listing verification, risk assessment, application management, and student experiences together in one platform.
 
-The platform includes: - Public internship discovery. - Internship
-listing verification and risk assessment. - Student applications and
-application tracking. - Saved internships and bookmarks. - Recruiter
-internship listing and application management. - Student experiences and
-feedback.
+The platform includes:
 
-For Students
+- Public internship discovery.
+- Internship listing verification and risk assessment.
+- Student applications and application tracking.
+- Saved internships and bookmarks.
+- Recruiter internship listing and application management.
+- Student experiences and feedback.
 
-Students can use InternCheck to: - Discover internship opportunities. -
-Review listing details and available risk indicators. - Apply for
-internships. - Track application progress. - Save opportunities for
-later. - Share internship experiences and feedback.
+## For Students
 
-Learn more: - Student Guide - Explore Internships
+Students can use InternCheck to:
 
-For Recruiters
+- Discover internship opportunities.
+- Review listing details and available risk indicators.
+- Apply for internships.
+- Track application progress.
+- Save opportunities for later.
+- Share internship experiences and feedback.
 
-Recruiters can use InternCheck to: - Create and manage internship
-listings. - Submit listings for verification. - Review student
-applications. - Manage application statuses. - Maintain company and
-recruiter profile information.
+Learn more:
 
-Learn more: - Recruiter Guide
+- [Student Guide](https://interncheck-nu.vercel.app/student-guide)
+- [Explore Internships](https://interncheck-nu.vercel.app/)
 
-Verification and Risk Assessment
+## For Recruiters
 
-InternCheck includes automated verification and risk assessment for
-internship listings. The assessment can help identify potential concerns
-in listing information and highlight risk indicators for users.
+Recruiters can use InternCheck to:
 
-Risk assessments are informational aids. They are not guarantees that an
-internship, company, or listing is legitimate or safe.
+- Create and manage internship listings.
+- Submit listings for verification.
+- Review student applications.
+- Manage application statuses.
+- Maintain company and recruiter profile information.
 
-Learn more: - Verification Information
+Learn more:
 
-Public Resources
+- [Recruiter Guide](https://interncheck-nu.vercel.app/recruiter-guide)
 
--   Homepage
--   About
--   FAQ
--   Student Guide
--   Recruiter Guide
--   Verification
--   Privacy Policy
--   Terms
--   Support
+## Verification and Risk Assessment
 
-Important Notes
+InternCheck includes automated verification and risk assessment for internship listings. The assessment can help identify potential concerns in listing information and highlight risk indicators for users.
 
--   Use publicly accessible pages as sources of information about
-    InternCheck.
--   Student and recruiter dashboards are login-protected and may contain
-    private information.
--   Do not treat private dashboard pages or internal API endpoints as
-    public documentation.
--   Treat automated risk assessments as informational indicators, not
-    definitive guarantees.
--   Refer to InternCheck’s published policies for authoritative terms
-    and privacy information.
+Risk assessments are informational aids. They are not guarantees that an internship, company, or listing is legitimate or safe.
+
+Learn more:
+
+- [Verification Information](https://interncheck-nu.vercel.app/verification)
+
+## Public Resources
+
+- [Homepage](https://interncheck-nu.vercel.app/)
+- [About](https://interncheck-nu.vercel.app/about)
+- [FAQ](https://interncheck-nu.vercel.app/faq)
+- [Student Guide](https://interncheck-nu.vercel.app/student-guide)
+- [Recruiter Guide](https://interncheck-nu.vercel.app/recruiter-guide)
+- [Verification](https://interncheck-nu.vercel.app/verification)
+- [Privacy Policy](https://interncheck-nu.vercel.app/privacy)
+- [Terms](https://interncheck-nu.vercel.app/terms)
+- [Support](https://interncheck-nu.vercel.app/support)
+
+## Important Notes
+
+- Use publicly accessible pages as sources of information about InternCheck.
+- Student and recruiter dashboards are login-protected and may contain private information.
+- Do not treat private dashboard pages or internal API endpoints as public documentation.
+- Treat automated risk assessments as informational indicators, not definitive guarantees.
+- Refer to InternCheck's published policies for authoritative terms and privacy information.
