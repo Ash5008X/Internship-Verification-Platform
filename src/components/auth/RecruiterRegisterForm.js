@@ -98,6 +98,7 @@ export default function RecruiterRegisterForm({
         }`;
     }
 
+    
     async function handleSubmit(event) {
         event.preventDefault();
 
@@ -129,7 +130,6 @@ export default function RecruiterRegisterForm({
             });
 
             setErrors(fieldErrors);
-
             return;
         }
 
@@ -150,6 +150,8 @@ export default function RecruiterRegisterForm({
                     companyWebsite: data.companyWebsite,
                     jobTitle: data.jobTitle,
                     password: data.password,
+                    confirmPassword: data.confirmPassword,
+                    terms: data.terms,
                 }),
             });
 
@@ -164,6 +166,7 @@ export default function RecruiterRegisterForm({
             setMessage("Recruiter account created. Redirecting...");
 
             router.push("/recruiter/dashboard");
+
         } catch (error) {
             setMessage(
                 error.message || "Something went wrong."
@@ -172,6 +175,7 @@ export default function RecruiterRegisterForm({
             setLoading(false);
         }
     }
+
 
     return (
         <div className="auth-form-panel">
