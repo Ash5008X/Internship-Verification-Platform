@@ -1,9 +1,15 @@
 {
   "info": {
     "_postman_id": "580def42-1e3f-4f36-b897-0ab126f86e18",
-    "name": "InternCheckAPI",
+    "name": "InternCheck API - Full Regression Suite (Source Aligned)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "_exporter_id": "58242407"
+    "_exporter_id": "58242407",
+    "description": "Full regression suite preserving the original 68 requests. Execution is role-sequenced: student login and student endpoints first, recruiter login and recruiter endpoints second, logout last. IDs are captured dynamically; dependent requests are skipped before dispatch when prerequisite records do not exist. Endpoint response contracts were checked against the uploaded src/app/api route handlers. Added source-backed negative checks for application status updates, avatar upload validation, public mail form validation, resubmission when assessment decision is needs_review, and unauthenticated account-deletion guards. Account deletion is intentionally never invoked while authenticated.",
+    "version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+    }
   },
   "item": [
     {
@@ -12,6 +18,15 @@
         {
           "name": "UnaurthorizedAcces",
           "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "['latestAssessmentId','latestAssessmentDecision','createdInternshipId','submittedInternshipId','createdApplicationId','recruiterApplicationId','recruiterApplicationWithCvId','notificationId','bookmarkInternshipId','feedbackEligibleApplicationId','feedbackId','submittedAssessmentDecision','resubmissionDecision'].forEach(k => pm.environment.unset(k));"
+                ]
+              }
+            },
             {
               "listen": "test",
               "script": {
@@ -59,7 +74,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Registration returns 201 or 409\", function () {\n    pm.expect(pm.response.code).to.be.oneOf([201, 409]);\n});\n\npm.test(\"Response is valid JSON\", function () {\n    pm.response.to.be.json;\n});\n\nconst response = pm.response.json();\n\npm.test(\"Registration response has a success flag\", function () {\n    pm.expect(response).to.have.property(\"success\");\n    pm.expect(response.success).to.be.a(\"boolean\");\n});\n\nif (pm.response.code === 201) {\n    const user = response.user;\n\n    pm.test(\"Student user object exists\", function () {\n        pm.expect(user).to.be.an(\"object\");\n    });\n\n    pm.test(\"Registered user has student role\", function () {\n        pm.expect(user.role).to.eql(\"student\");\n    });\n\n    pm.test(\"User has an ID and email\", function () {\n        pm.expect(user._id).to.exist;\n        pm.expect(user.email).to.be.a(\"string\");\n    });\n\n    pm.test(\"Password is not exposed\", function () {\n        pm.expect(user).to.not.have.property(\"password\");\n        pm.expect(user).to.not.have.property(\"passwordHash\");\n    });\n\n    pm.test(\"Authentication cookie is set\", function () {\n        const cookie = pm.response.headers.get(\"Set-Cookie\") || \"\";\n        pm.expect(cookie).to.include(\"interncheck_token=\");\n    });\n} else {\n    pm.test(\"Duplicate registration is rejected\", function () {\n        pm.expect(response.success).to.eql(false);\n        pm.expect(response.message).to.be.a(\"string\").and.not.empty;\n    });\n}"
+                  "pm.test(\"Registration returns 201 or 409\", function () {\n    pm.expect(pm.response.code).to.be.oneOf([201, 409]);\n});\n\npm.test(\"Response is valid JSON\", function () {\n    pm.response.to.be.json;\n});\n\nconst response = pm.response.json();\n\npm.test(\"Registration response has a success flag\", function () {\n    pm.expect(response).to.have.property(\"success\");\n    pm.expect(response.success).to.be.a(\"boolean\");\n});\n\nif (pm.response.code === 201) {\n    const user = response.user;\n\n    pm.test(\"Student user object exists\", function () {\n        pm.expect(user).to.be.an(\"object\");\n    });\n\n    pm.test(\"Registered user has student role\", function () {\n        pm.expect(user.role).to.eql(\"student\");\n    });\n\n    pm.test(\"User has an ID and email\", function () {\n        pm.expect(user.id).to.exist;\n        pm.expect(user.email).to.be.a(\"string\");\n    });\n\n    pm.test(\"Password is not exposed\", function () {\n        pm.expect(user).to.not.have.property(\"password\");\n        pm.expect(user).to.not.have.property(\"passwordHash\");\n    });\n\n    pm.test(\"Authentication cookie is set\", function () {\n        const cookie = pm.response.headers.get(\"Set-Cookie\") || \"\";\n        pm.expect(cookie).to.include(\"interncheck_token=\");\n    });\n} else {\n    pm.test(\"Duplicate registration is rejected\", function () {\n        pm.expect(response.success).to.eql(false);\n        pm.expect(response.message).to.be.a(\"string\").and.not.empty;\n    });\n}"
                 ]
               }
             }
@@ -74,7 +89,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Test Student 2\",\n  \"email\": \"teststudent3@example.com\",\n  \"password\": \"3TestPass123!\",\n  \"college\": \"Lovely Professional University\",\n  \"degree\": \"B.Tech CSE\",\n  \"graduationYear\": 2028\n}",
+              "raw": "{\n  \"name\": \"Test Student 2\",\n  \"email\": \"teststudent3@example.com\",\n  \"password\": \"3TestPass123!\",\n  \"college\": \"Lovely Professional University\",\n  \"degree\": \"B.Tech CSE\",\n  \"graduationYear\": 2028,\n  \"confirmPassword\": \"3TestPass123!\",\n  \"terms\": true\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -119,7 +134,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"fullName\": \"Test Recruiter 2\",\n  \"workEmail\": \"2recruiter-test@example.com\",\n  \"companyName\": \"InternCheck Test Solutions\",\n  \"companyWebsite\": \"https://example.com\",\n  \"jobTitle\": \"Talent Acquisition Manager\",\n  \"password\": \"2TestPass123!\"\n}",
+              "raw": "{\n  \"fullName\": \"Test Recruiter 2\",\n  \"workEmail\": \"2recruiter-test@example.com\",\n  \"companyName\": \"InternCheck Test Solutions\",\n  \"companyWebsite\": \"https://example.com\",\n  \"jobTitle\": \"Talent Acquisition Manager\",\n  \"password\": \"2TestPass123!\",\n  \"confirmPassword\": \"2TestPass123!\",\n  \"terms\": true\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -254,7 +269,8 @@
           },
           "response": []
         }
-      ]
+      ],
+      "description": "Student authentication and registration. Student login establishes the session for student-scoped requests."
     },
     {
       "name": "Applications",
@@ -267,7 +283,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Status code is 200\", function () {\n    pm.response.to.have.status(200);\n});\n\npm.test(\"Response is valid JSON\", function () {\n    pm.response.to.be.json;\n});\n\nconst response = pm.response.json();\n\npm.test(\"Applications retrieved successfully\", function () {\n    pm.expect(response.success).to.eql(true);\n});\n\npm.test(\"Applications data is an array\", function () {\n    pm.expect(response.data).to.be.an(\"array\");\n});\n\npm.test(\"Each application has required fields\", function () {\n    response.data.forEach(function (application) {\n        pm.expect(application._id).to.exist;\n        pm.expect(application.status).to.exist;\n        pm.expect(application.applicationMethod).to.exist;\n    });\n});\n\npm.test(\"Application statuses are valid\", function () {\n    const validStatuses = [\n        \"saved\",\n        \"applied\",\n        \"interviewing\",\n        \"offered\",\n        \"rejected\",\n        \"withdrawn\"\n    ];\n\n    response.data.forEach(function (application) {\n        pm.expect(validStatuses).to.include(application.status);\n    });\n});"
+                  "pm.test(\"Status code is 200\", function () {\n    pm.response.to.have.status(200);\n});\n\npm.test(\"Response is valid JSON\", function () {\n    pm.response.to.be.json;\n});\n\nconst response = pm.response.json();\n\npm.test(\"Applications retrieved successfully\", function () {\n    pm.expect(response.success).to.eql(true);\n});\n\npm.test(\"Applications data is an array\", function () {\n    pm.expect(response.data).to.be.an(\"array\");\n});\n\npm.test(\"Each application has required fields\", function () {\n    response.data.forEach(function (application) {\n        pm.expect(application._id).to.exist;\n        pm.expect(application.status).to.exist;\n        pm.expect(application.applicationMethod).to.exist;\n    });\n});\n\npm.test(\"Application statuses are valid\", function () {\n    const validStatuses = [\n        \"saved\",\n        \"applied\",\n        \"interviewing\",\n        \"offered\",\n        \"rejected\",\n        \"withdrawn\"\n    ];\n\n    response.data.forEach(function (application) {\n        pm.expect(validStatuses).to.include(application.status);\n    });\n});",
+                  "const applicationForTestInternship = response.data.find(a => String(a.internshipId?._id || a.internshipId) === pm.environment.get('testInternshipId'));",
+                  "if (applicationForTestInternship) pm.environment.set('createdApplicationId', applicationForTestInternship._id);"
                 ]
               }
             }
@@ -330,6 +348,52 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "RejectUnsupportedApplicationAction",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('createdApplicationId')) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Only withdrawal is accepted by this endpoint', () => pm.response.to.have.status(400));",
+                  "pm.test('Response explains invalid action', () => pm.expect(pm.response.json().success).to.eql(false));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/applications/{{createdApplicationId}}"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"saved\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
         }
       ]
     },
@@ -344,7 +408,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Status code is 200\", () => {\n    pm.response.to.have.status(200);\n});\n\npm.test(\"Response is successful\", () => {\n    const json = pm.response.json();\n    pm.expect(json.success).to.eql(true);\n    pm.expect(json.data).to.be.an(\"array\");\n});\n\npm.test(\"Unread count is valid\", () => {\n    const json = pm.response.json();\n    pm.expect(json.unreadCount).to.be.a(\"number\");\n});"
+                  "pm.test(\"Status code is 200\", () => {\n    pm.response.to.have.status(200);\n});\n\npm.test(\"Response is successful\", () => {\n    const json = pm.response.json();\n    pm.expect(json.success).to.eql(true);\n    pm.expect(json.data).to.be.an(\"array\");\n});\n\npm.test(\"Unread count is valid\", () => {\n    const json = pm.response.json();\n    pm.expect(json.unreadCount).to.be.a(\"number\");\n});",
+                  "const notifications = pm.response.json().data;",
+                  "if (notifications.length) pm.environment.set('notificationId', notifications[0]._id);"
                 ]
               }
             }
@@ -397,73 +463,1221 @@
       ]
     },
     {
-      "name": "Verification",
+      "name": "Notification Preferences & Individual Read",
       "item": [
         {
-          "name": "Assess Internship Risk",
+          "name": "GetNotificationPreferences",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/notification-preferences",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "notification-preferences"
+              ]
+            }
+          },
+          "response": [],
           "event": [
             {
               "listen": "test",
               "script": {
-                "exec": [
-                  "pm.test(\"Status code is 200\", () => {",
-                  "    pm.response.to.have.status(200);",
-                  "});",
-                  "",
-                  "pm.test(\"Assessment created successfully\", () => {",
-                  "    const response = pm.response.json();",
-                  "",
-                  "    pm.expect(response.success).to.eql(true);",
-                  "    pm.expect(response.data.assessment).to.exist;",
-                  "});",
-                  "",
-                  "pm.test(\"Risk score and severity are valid\", () => {",
-                  "    const response = pm.response.json();",
-                  "    const assessment = response.data.assessment;",
-                  "",
-                  "    pm.expect(assessment.score).to.be.a(\"number\");",
-                  "    pm.expect(assessment.score).to.be.within(0, 100);",
-                  "",
-                  "    let expectedSeverity;",
-                  "",
-                  "    if (assessment.score <= 19) {",
-                  "        expectedSeverity = \"low\";",
-                  "    } else if (assessment.score <= 44) {",
-                  "        expectedSeverity = \"medium\";",
-                  "    } else if (assessment.score <= 74) {",
-                  "        expectedSeverity = \"high\";",
-                  "    } else {",
-                  "        expectedSeverity = \"critical\";",
-                  "    }",
-                  "",
-                  "    pm.expect(assessment.severity).to.eql(expectedSeverity);",
-                  "});",
-                  "",
-                  "pm.test(\"Assessment has a valid status\", () => {",
-                  "    const response = pm.response.json();",
-                  "",
-                  "    pm.expect(response.data.assessment.status)",
-                  "        .to.eql(\"completed\");",
-                  "});",
-                  "",
-                  "pm.test(\"Four verification checks were created\", () => {",
-                  "    const response = pm.response.json();",
-                  "",
-                  "    pm.expect(response.data.verificationChecks).to.have.lengthOf(4);",
-                  "});",
-                  "",
-                  "const response = pm.response.json();",
-                  "",
-                  "if (response.success) {",
-                  "    pm.environment.set(",
-                  "        \"latestAssessmentId\",",
-                  "        response.data.assessment.id",
-                  "    );",
-                  "}"
-                ],
                 "type": "text/javascript",
-                "packages": {},
-                "requests": {}
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Valid JSON response\", function () { pm.response.to.be.json; });",
+                  "const body = pm.response.json();",
+                  "pm.expect(body.success).to.eql(true);",
+                  "[\"emailApplications\",\"applicationStatus\",\"emailUpdates\",\"emailFeedback\",\"experienceUpdates\",\"internshipRecommendations\",\"browserNotifications\"].forEach(k => pm.expect(body.data[k]).to.be.a(\"boolean\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "UpdateNotificationPreferences",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/notification-preferences",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "notification-preferences"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"emailApplications\": false,\n  \"applicationStatus\": true,\n  \"emailUpdates\": false,\n  \"emailFeedback\": true,\n  \"experienceUpdates\": true,\n  \"internshipRecommendations\": false,\n  \"browserNotifications\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Valid JSON response\", function () { pm.response.to.be.json; });",
+                  "const body = pm.response.json();",
+                  "pm.expect(body.success).to.eql(true);",
+                  "pm.expect(body.data.emailApplications).to.eql(false);",
+                  "pm.expect(body.data.emailUpdates).to.eql(false);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "RejectInvalidNotificationPreference",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/notification-preferences",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "notification-preferences"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"emailApplications\": \"yes\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Valid JSON response\", function () { pm.response.to.be.json; });",
+                  "const body = pm.response.json();",
+                  "pm.expect(body.success).to.eql(false);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GetNotificationsPaginated",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/notifications?page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "notifications"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Valid JSON response\", function () { pm.response.to.be.json; });",
+                  "const body = pm.response.json();",
+                  "pm.expect(body.success).to.eql(true);",
+                  "pm.expect(body.data).to.be.an(\"array\");",
+                  "pm.expect(body.unreadCount).to.be.a(\"number\");",
+                  "pm.expect(body.pagination.page).to.be.a(\"number\");",
+                  "pm.expect(body.pagination.totalPages).to.be.a(\"number\");",
+                  "if (body.data.length) pm.environment.set(\"notificationId\", body.data[0]._id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "RejectInvalidNotificationPagination",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/notifications?page=abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "notifications"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "abc"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Valid JSON response\", function () { pm.response.to.be.json; });",
+                  "const body = pm.response.json();",
+                  "pm.expect(body.success).to.eql(false);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "MarkIndividualNotificationRead",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/notifications/{{notificationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "notifications",
+                "{{notificationId}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('notificationId')) {",
+                  "  console.log('Skipping MarkIndividualNotificationRead: notificationId is empty.');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Valid JSON response\", function () { pm.response.to.be.json; });",
+                  "const body = pm.response.json();",
+                  "pm.expect(body.success).to.eql(true);",
+                  "pm.expect(body.data.isRead).to.eql(true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "RejectInvalidNotificationId",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/notifications/not-a-valid-id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "notifications",
+                "not-a-valid-id"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Valid JSON response\", function () { pm.response.to.be.json; });",
+                  "const body = pm.response.json();",
+                  "pm.expect(body.success).to.eql(false);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "MarkAllNotificationsRead",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/notifications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "notifications"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Valid JSON response\", function () { pm.response.to.be.json; });",
+                  "const body = pm.response.json();",
+                  "pm.expect(body.success).to.eql(true);",
+                  "pm.expect(body.unreadCount).to.eql(0);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bookmarks",
+      "item": [
+        {
+          "name": "GetBookmarks",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookmarks",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookmarks"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Valid JSON response\", function () { pm.response.to.be.json; });",
+                  "const body = pm.response.json();",
+                  "pm.expect(body.success).to.eql(true);",
+                  "pm.expect(body.data).to.be.an(\"array\");",
+                  "pm.expect(body.count).to.eql(body.data.length);",
+                  "if (body.data.length) pm.environment.set(\"bookmarkInternshipId\", body.data[0].internship._id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CreateBookmark",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookmarks",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookmarks"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"internshipId\": \"{{testInternshipId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Valid JSON response\", function () { pm.response.to.be.json; });",
+                  "const body = pm.response.json();",
+                  "pm.expect(body.success).to.eql(true);",
+                  "pm.expect(body.data.bookmarkId).to.exist;",
+                  "pm.environment.set(\"bookmarkInternshipId\", body.data.internshipId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "RejectDuplicateBookmark",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookmarks",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookmarks"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"internshipId\": \"{{testInternshipId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"Valid JSON response\", function () { pm.response.to.be.json; });",
+                  "const body = pm.response.json();",
+                  "pm.expect(body.success).to.eql(false);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "RejectInvalidBookmarkId",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookmarks",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookmarks"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"internshipId\": \"bad-id\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Valid JSON response\", function () { pm.response.to.be.json; });",
+                  "const body = pm.response.json();",
+                  "pm.expect(body.success).to.eql(false);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DeleteBookmark",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookmarks",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookmarks"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"internshipId\": \"{{bookmarkInternshipId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('bookmarkInternshipId')) {",
+                  "  console.log('Skipping DeleteBookmark: bookmarkInternshipId is empty.');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Valid JSON response\", function () { pm.response.to.be.json; });",
+                  "const body = pm.response.json();",
+                  "pm.expect(body.success).to.eql(true);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Student Profile & CV",
+      "item": [
+        {
+          "name": "GetStudentProfile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profile"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Valid JSON response\", function () { pm.response.to.be.json; });",
+                  "const body = pm.response.json();",
+                  "pm.expect(body.success).to.eql(true);",
+                  "pm.expect(body.data.id).to.exist;",
+                  "pm.expect(body.data.profile.skills).to.be.an(\"array\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "UpdateStudentProfile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profile"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Test Student\",\n  \"profile\": {\n    \"college\": \"Lovely Professional University\",\n    \"degree\": \"B.Tech CSE\",\n    \"graduationYear\": 2028,\n    \"bio\": \"API regression test\",\n    \"skills\": [\n      \"JavaScript\",\n      \"Node.js\"\n    ],\n    \"linkedinUrl\": \"https://www.linkedin.com/in/test-student\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Valid JSON response\", function () { pm.response.to.be.json; });",
+                  "const body = pm.response.json();",
+                  "pm.expect(body.success).to.eql(true);",
+                  "pm.expect(body.data.name).to.eql(\"Postman Test Student\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "RejectInvalidStudentProfile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profile"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\",\n  \"profile\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Valid JSON response\", function () { pm.response.to.be.json; });",
+                  "const body = pm.response.json();",
+                  "pm.expect(body.success).to.eql(false);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GetStudentCVs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cv",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cv"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Valid JSON response\", function () { pm.response.to.be.json; });",
+                  "const body = pm.response.json();",
+                  "pm.expect(body.success).to.eql(true);",
+                  "pm.expect(body.data).to.be.an(\"array\");",
+                  "body.data.forEach(cv => { pm.expect(cv._id).to.exist; pm.expect(cv.version).to.be.a(\"number\"); pm.expect(cv).to.not.have.property(\"fileKey\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "RejectCVUploadWithoutFile",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cv",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cv"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "value": "",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Valid JSON response\", function () { pm.response.to.be.json; });",
+                  "const body = pm.response.json();",
+                  "pm.expect(body.success).to.eql(false);",
+                  "pm.expect(body.message).to.be.a(\"string\");"
+                ]
+              }
+            }
+          ],
+          "description": "Run with form-data and no file field. For successful upload, create a separate form-data request with key file and a real PDF/DOC/DOCX fixture."
+        },
+        {
+          "name": "RejectAvatarUploadWithoutFile",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Avatar upload without a file is rejected', () => pm.response.to.have.status(400));",
+                  "pm.test('Error response is valid', () => pm.expect(pm.response.json().success).to.eql(false));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/profile/avatar"
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "value": "",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Experiences & Feedback - Student/Public",
+      "item": [
+        {
+          "name": "GetPublicExperiences",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/experiences?page=1&limit=10&sort=newest",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "experiences"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "sort",
+                  "value": "newest"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Valid JSON response\", function () { pm.response.to.be.json; });",
+                  "const body = pm.response.json();",
+                  "pm.expect(body.success).to.eql(true);",
+                  "pm.expect(body.data).to.be.an(\"array\");",
+                  "pm.expect(body.pagination).to.be.an(\"object\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "FilterPublicExperiencesByRating",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/experiences?minRating=4&sort=highestRated",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "experiences"
+              ],
+              "query": [
+                {
+                  "key": "minRating",
+                  "value": "4"
+                },
+                {
+                  "key": "sort",
+                  "value": "highestRated"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Valid JSON response\", function () { pm.response.to.be.json; });",
+                  "const body = pm.response.json();",
+                  "pm.expect(body.success).to.eql(true);",
+                  "body.data.forEach(item => pm.expect(item.rating).to.be.at.least(4));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "RejectInvalidExperienceStatus",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/experiences?status=invalid",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "experiences"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "invalid"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Valid JSON response\", function () { pm.response.to.be.json; });",
+                  "const body = pm.response.json();",
+                  "pm.expect(body.success).to.eql(false);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GetStudentFeedback",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/feedback",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "feedback"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Valid JSON response\", function () { pm.response.to.be.json; });",
+                  "const body = pm.response.json();",
+                  "pm.expect(body.success).to.eql(true);",
+                  "pm.expect(body.data).to.be.an(\"array\");",
+                  "pm.expect(body.eligibleApplications).to.be.an(\"array\");",
+                  "if (body.eligibleApplications.length) pm.environment.set('feedbackEligibleApplicationId', body.eligibleApplications[0].applicationId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SubmitStudentFeedback",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/feedback",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "feedback"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"applicationId\": \"{{feedbackEligibleApplicationId}}\",\n  \"experience\": \"Postman test feedback: the application process was clear.\",\n  \"improvements\": \"Postman API regression test.\",\n  \"rating\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('feedbackEligibleApplicationId')) {",
+                  "  console.log('Skipping SubmitStudentFeedback: feedbackEligibleApplicationId is empty.');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Valid JSON response\", function () { pm.response.to.be.json; });",
+                  "const body = pm.response.json();",
+                  "pm.expect(body.success).to.eql(true);",
+                  "pm.expect(body.data._id).to.exist;",
+                  "pm.environment.set(\"feedbackId\", body.data._id);"
+                ]
+              }
+            }
+          ],
+          "description": "Requires feedbackEligibleApplicationId from an eligible application in GET /api/feedback. Check the current POST handler for any additional required fields."
+        }
+      ]
+    },
+    {
+      "name": "Email OTP Verification",
+      "item": [
+        {
+          "name": "RequestVerificationOTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/send-verification-otp",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "send-verification-otp"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Valid JSON response\", function () { pm.response.to.be.json; });",
+                  "const body = pm.response.json();",
+                  "pm.expect(body.success).to.be.a(\"boolean\");",
+                  "pm.expect(body).to.not.have.property(\"otp\");",
+                  "pm.expect(body).to.not.have.property(\"otpHash\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "RejectMalformedOTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/verify-email",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "verify-email"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"otp\": \"12AB\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Valid JSON response\", function () { pm.response.to.be.json; });",
+                  "const body = pm.response.json();",
+                  "pm.expect(body.success).to.eql(false);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "VerifyEmailOTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/verify-email",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "verify-email"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"otp\": \"{{emailVerificationOtp}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('emailVerificationOtp')) {",
+                  "  console.log('Skipping VerifyEmailOTP: emailVerificationOtp is empty.');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Valid JSON response\", function () { pm.response.to.be.json; });",
+                  "const body = pm.response.json();",
+                  "pm.expect(body.success).to.eql(true);",
+                  "pm.expect(body).to.not.have.property(\"otpHash\");"
+                ]
+              }
+            }
+          ],
+          "description": "Set emailVerificationOtp to the six-digit code delivered to the authenticated test account. OTP may expire or be rate-limited."
+        }
+      ]
+    },
+    {
+      "name": "Additional Public API Validation",
+      "item": [
+        {
+          "name": "RejectInvalidPublicMailForm",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Invalid public form returns 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Invalid form is rejected', () => pm.expect(pm.response.json().success).to.eql(false));"
+                ]
               }
             }
           ],
@@ -472,82 +1686,41 @@
             "header": [
               {
                 "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
+                "value": "application/json"
               }
             ],
+            "url": {
+              "raw": "{{baseUrl}}/api/public/mail"
+            },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"applicationFeeRequired\": false,\n  \"upfrontPaymentRequired\": true,\n  \"requiresManualReview\": false\n}",
+              "raw": "{\n  \"kind\": \"not-a-real-form\",\n  \"name\": \"Postman\",\n  \"email\": \"postman@example.com\",\n  \"category\": \"Test\",\n  \"subject\": \"Invalid form test\",\n  \"details\": \"This payload intentionally tests invalid form handling.\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/verification/assess/6ad237522b36e6ffc4beeb95",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "verification",
-                "assess",
-                "6ad237522b36e6ffc4beeb95"
-              ]
             }
           },
           "response": []
         },
         {
-          "name": "Get Internship Risk Assessment",
+          "name": "GetPublicInternshipListings",
           "event": [
             {
               "listen": "test",
               "script": {
-                "exec": [
-                  "pm.test(\"Status code is 200\", () => {",
-                  "    pm.response.to.have.status(200);",
-                  "});",
-                  "",
-                  "pm.test(\"Assessment retrieved successfully\", () => {",
-                  "    const response = pm.response.json();",
-                  "",
-                  "    pm.expect(response.success).to.eql(true);",
-                  "    pm.expect(response.data.assessment).to.exist;",
-                  "});",
-                  "",
-                  "pm.test(\"Latest assessment is retrieved\", () => {",
-                  "    const response = pm.response.json();",
-                  "",
-                  "    const latestId = pm.environment.get(\"latestAssessmentId\");",
-                  "",
-                  "    pm.expect(response.data.assessment._id).to.eql(latestId);",
-                  "});",
-                  "",
-                  "pm.test(\"Only four linked verification records are returned\", () => {",
-                  "    const response = pm.response.json();",
-                  "",
-                  "    pm.expect(response.data.verificationRecords).to.have.lengthOf(4);",
-                  "});",
-                  "",
-                  "pm.test(\"All verification records belong to the latest assessment\", () => {",
-                  "    const response = pm.response.json();",
-                  "",
-                  "    const expectedIds = response.data.assessment.evidenceRefs",
-                  "        .filter(ref => ref.sourceType === \"verification\")",
-                  "        .map(ref => ref.sourceId);",
-                  "",
-                  "    const actualIds = response.data.verificationRecords",
-                  "        .map(record => record._id);",
-                  "",
-                  "    pm.expect(actualIds.sort()).to.eql(expectedIds.sort());",
-                  "});"
-                ],
                 "type": "text/javascript",
-                "packages": {},
-                "requests": {}
+                "exec": [
+                  "pm.test('Public internship listing returns 200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('Public listing response contains pagination and data', () => {",
+                  " pm.expect(b.success).to.eql(true);",
+                  " pm.expect(b.data).to.be.an('array');",
+                  " pm.expect(b.pagination).to.be.an('object');",
+                  " pm.expect(b.pagination.page).to.be.a('number');",
+                  "});"
+                ]
               }
             }
           ],
@@ -555,15 +1728,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/verification/6ad237522b36e6ffc4beeb95",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "verification",
-                "6ad237522b36e6ffc4beeb95"
-              ]
+              "raw": "{{baseUrl}}/api/internships?page=1&limit=10"
             }
           },
           "response": []
@@ -617,7 +1782,8 @@
           },
           "response": []
         }
-      ]
+      ],
+      "description": "Recruiter login establishes the recruiter session for recruiter-scoped requests."
     },
     {
       "name": "Recruiter Applications",
@@ -802,7 +1968,7 @@
                 },
                 {
                   "key": "search",
-                  "value": "{{recruiterSearchTerm}}"
+                  "value": "InternCheck"
                 }
               ]
             }
@@ -812,6 +1978,18 @@
         {
           "name": "GetRecruiterApplicationById",
           "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('recruiterApplicationId')) {",
+                  "  console.log('Skipping GetRecruiterApplicationById: recruiterApplicationId is empty.');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
             {
               "listen": "test",
               "script": {
@@ -856,6 +2034,18 @@
         {
           "name": "UpdateRecruiterApplicationStatus",
           "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('recruiterApplicationId')) {",
+                  "  console.log('Skipping UpdateRecruiterApplicationStatus: recruiterApplicationId is empty.');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
             {
               "listen": "test",
               "script": {
@@ -911,6 +2101,18 @@
         {
           "name": "RejectInvalidApplicationStatus",
           "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('recruiterApplicationId')) {",
+                  "  console.log('Skipping RejectInvalidApplicationStatus: recruiterApplicationId is empty.');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
             {
               "listen": "test",
               "script": {
@@ -1002,6 +2204,18 @@
         {
           "name": "DownloadCandidateCV",
           "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('recruiterApplicationWithCvId')) {",
+                  "  console.log('Skipping DownloadCandidateCV: recruiterApplicationWithCvId is empty.');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
             {
               "listen": "test",
               "script": {
@@ -1267,6 +2481,932 @@
       ]
     },
     {
+      "name": "Experiences & Feedback - Recruiter",
+      "item": [
+        {
+          "name": "GetRecruiterFeedback",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/recruiter/feedback?page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recruiter",
+                "feedback"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Valid JSON response\", function () { pm.response.to.be.json; });",
+                  "const body = pm.response.json();",
+                  "pm.expect(body.success).to.eql(true);",
+                  "pm.expect(body.data).to.be.an(\"array\");",
+                  "pm.expect(body.pagination).to.be.an(\"object\");",
+                  "pm.expect(body.stats).to.be.an(\"object\");",
+                  "if (body.data.length) pm.environment.set('feedbackId', body.data[0]._id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "FilterRecruiterFeedbackPositive",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/recruiter/feedback?category=Positive",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recruiter",
+                "feedback"
+              ],
+              "query": [
+                {
+                  "key": "category",
+                  "value": "Positive"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Valid JSON response\", function () { pm.response.to.be.json; });",
+                  "const body = pm.response.json();",
+                  "pm.expect(body.success).to.eql(true);",
+                  "body.data.forEach(item => pm.expect(item.rating).to.be.at.least(4));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "RejectInvalidRecruiterFeedbackCategory",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/recruiter/feedback?category=unknown",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recruiter",
+                "feedback"
+              ],
+              "query": [
+                {
+                  "key": "category",
+                  "value": "unknown"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Valid JSON response\", function () { pm.response.to.be.json; });",
+                  "const body = pm.response.json();",
+                  "pm.expect(body.success).to.eql(false);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "ReplyToStudentFeedback",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/recruiter/feedback/{{feedbackId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recruiter",
+                "feedback",
+                "{{feedbackId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reply\": \"Thank you for sharing your experience. We appreciate your feedback.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('feedbackId')) {",
+                  "  console.log('Skipping ReplyToStudentFeedback: feedbackId is empty.');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Valid JSON response\", function () { pm.response.to.be.json; });",
+                  "const body = pm.response.json();",
+                  "pm.expect(body.success).to.eql(true);",
+                  "pm.expect(body.data.recruiterReply).to.be.a(\"string\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "RejectEmptyFeedbackReply",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/recruiter/feedback/{{feedbackId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recruiter",
+                "feedback",
+                "{{feedbackId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reply\": \"  \"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('feedbackId')) {",
+                  "  console.log('Skipping RejectEmptyFeedbackReply: feedbackId is empty.');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Valid JSON response\", function () { pm.response.to.be.json; });",
+                  "const body = pm.response.json();",
+                  "pm.expect(body.success).to.eql(false);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Internship Lifecycle",
+      "item": [
+        {
+          "name": "GetRecruiterInternships",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/recruiter/internships?page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recruiter",
+                "internships"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Valid JSON response\", function () { pm.response.to.be.json; });",
+                  "const body = pm.response.json();",
+                  "pm.expect(body.success).to.eql(true);",
+                  "pm.expect(body.data).to.be.an(\"array\");",
+                  "pm.expect(body.pagination).to.be.an(\"object\");",
+                  "if (body.data.length) pm.environment.set(\"recruiterInternshipId\", body.data[0]._id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "FilterRecruiterInternshipsByDraft",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/recruiter/internships?status=draft",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recruiter",
+                "internships"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "draft"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Valid JSON response\", function () { pm.response.to.be.json; });",
+                  "const body = pm.response.json();",
+                  "pm.expect(body.success).to.eql(true);",
+                  "body.data.forEach(item => pm.expect(item.status).to.eql(\"draft\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "RejectInvalidInternshipStatusFilter",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/recruiter/internships?status=invalid",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recruiter",
+                "internships"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "invalid"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Valid JSON response\", function () { pm.response.to.be.json; });",
+                  "const body = pm.response.json();",
+                  "pm.expect(body.success).to.eql(false);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CreateDraftInternship",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/internships",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "internships"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Postman Regression Internship\",\n  \"description\": \"A test listing for API regression testing.\",\n  \"category\": \"Engineering\",\n  \"requiredSkills\": [\n    \"JavaScript\",\n    \"Node.js\"\n  ],\n  \"preferredSkills\": [\n    \"MongoDB\"\n  ],\n  \"stipend\": {\n    \"amount\": 15000,\n    \"currency\": \"INR\",\n    \"period\": \"monthly\"\n  },\n  \"duration\": {\n    \"value\": 3,\n    \"unit\": \"months\"\n  },\n  \"workMode\": \"hybrid\",\n  \"location\": {\n    \"city\": \"Phagwara\",\n    \"state\": \"Punjab\",\n    \"country\": \"India\"\n  },\n  \"eligibility\": {},\n  \"applicationMethod\": \"external\",\n  \"applicationUrl\": \"https://example.com/apply\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Valid JSON response\", function () { pm.response.to.be.json; });",
+                  "const body = pm.response.json();",
+                  "pm.expect(body.success).to.eql(true);",
+                  "pm.expect(body.data._id).to.exist;",
+                  "pm.expect(body.data.status).to.eql(\"draft\");",
+                  "pm.environment.set(\"createdInternshipId\", body.data._id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Assess Internship Risk",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('createdInternshipId')) {",
+                  "  console.log('Skipping Assess Internship Risk: createdInternshipId is empty.');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Assessment endpoint returns 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Assessment response has the expected structure', () => {",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.data.assessment).to.be.an('object');",
+                  "  pm.expect(body.data.assessment.id).to.be.a('string');",
+                  "  pm.expect(body.data.assessment.score).to.be.within(0, 100);",
+                  "  pm.expect(body.data.assessment.decision).to.be.oneOf(['approved','needs_review','rejected']);",
+                  "  pm.expect(body.data.verificationChecks).to.be.an('array');",
+                  "  pm.expect(body.data.verificationChecks).to.have.lengthOf(4);",
+                  "});",
+                  "pm.environment.set('latestAssessmentId', body.data.assessment.id);",
+                  "pm.environment.set('latestAssessmentDecision', body.data.assessment.decision);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"applicationFeeRequired\": false,\n  \"upfrontPaymentRequired\": true,\n  \"requiresManualReview\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/verification/assess/{{createdInternshipId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "verification",
+                "assess",
+                "{{createdInternshipId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Internship Risk Assessment",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('createdInternshipId')) {",
+                  "  console.log('Skipping Get Internship Risk Assessment: createdInternshipId is empty.');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Public verification lookup returns 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Response contains the public assessment summary', () => {",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.data.assessment).to.be.an('object');",
+                  "  pm.expect(body.data.assessment.score).to.be.a('number');",
+                  "  pm.expect(body.data.assessment.decision).to.be.oneOf(['approved','needs_review','rejected']);",
+                  "  pm.expect(body.data.verificationRecords).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/verification/{{createdInternshipId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "verification",
+                "{{createdInternshipId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "RejectClientControlledInternshipStatus",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/internships",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "internships"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Invalid Listing\",\n  \"description\": \"Should be rejected\",\n  \"category\": \"Engineering\",\n  \"status\": \"active\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Valid JSON response\", function () { pm.response.to.be.json; });",
+                  "const body = pm.response.json();",
+                  "pm.expect(body.success).to.eql(false);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GetInternshipById",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/internships/{{createdInternshipId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "internships",
+                "{{createdInternshipId}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('createdInternshipId')) {",
+                  "  console.log('Skipping GetInternshipById: createdInternshipId is empty.');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Valid JSON response\", function () { pm.response.to.be.json; });",
+                  "const body = pm.response.json();",
+                  "pm.expect(body.success).to.eql(true);",
+                  "pm.expect(body.data._id).to.eql(pm.environment.get(\"createdInternshipId\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "UpdateDraftInternship",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/internships/{{createdInternshipId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "internships",
+                "{{createdInternshipId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Updated description from Postman API regression test.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('createdInternshipId')) {",
+                  "  console.log('Skipping UpdateDraftInternship: createdInternshipId is empty.');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Valid JSON response\", function () { pm.response.to.be.json; });",
+                  "const body = pm.response.json();",
+                  "pm.expect(body.success).to.eql(true);",
+                  "pm.expect(body.data.description).to.include(\"Updated\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SubmitDraftForAutomatedAssessment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/internships/{{createdInternshipId}}/submit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "internships",
+                "{{createdInternshipId}}",
+                "submit"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('createdInternshipId')) {",
+                  "  console.log('Skipping SubmitDraftForAutomatedAssessment: createdInternshipId is empty.');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Valid JSON response\", function () { pm.response.to.be.json; });",
+                  "const body = pm.response.json();",
+                  "pm.expect(body.success).to.eql(true);",
+                  "pm.expect(body.data.internship).to.be.an(\"object\");",
+                  "pm.expect(body.data.assessment).to.be.an(\"object\");",
+                  "pm.environment.set(\"submittedInternshipId\", body.data.internship._id);",
+                  "pm.environment.set('submittedAssessmentDecision', body.data.assessment.decision);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "ResubmitInternshipAfterNeedsReview",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.environment.get('submittedAssessmentDecision') !== 'needs_review' || !pm.environment.get('submittedInternshipId')) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Resubmission is accepted for a needs-review listing', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('Resubmission returns internship and new assessment', () => {",
+                  " pm.expect(b.success).to.eql(true);",
+                  " pm.expect(b.data.internship).to.be.an('object');",
+                  " pm.expect(b.data.assessment).to.be.an('object');",
+                  "});",
+                  "pm.environment.set('resubmissionDecision', b.data.assessment.decision);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/internships/{{submittedInternshipId}}/resubmit"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Postman Regression Internship - Updated\",\n  \"description\": \"Updated test listing for API regression testing after automated review.\",\n  \"category\": \"Engineering\",\n  \"requiredSkills\": [\n    \"JavaScript\",\n    \"Node.js\"\n  ],\n  \"preferredSkills\": [\n    \"MongoDB\"\n  ],\n  \"stipend\": {\n    \"amount\": 15000,\n    \"currency\": \"INR\",\n    \"period\": \"monthly\"\n  },\n  \"duration\": {\n    \"value\": 3,\n    \"unit\": \"months\"\n  },\n  \"workMode\": \"hybrid\",\n  \"location\": {\n    \"city\": \"Phagwara\",\n    \"state\": \"Punjab\",\n    \"country\": \"India\"\n  },\n  \"eligibility\": {},\n  \"applicationMethod\": \"external\",\n  \"applicationUrl\": \"https://example.com/apply\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "WithdrawInternship",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/internships/{{submittedInternshipId}}/withdraw",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "internships",
+                "{{submittedInternshipId}}",
+                "withdraw"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const decision = pm.environment.get('resubmissionDecision') || pm.environment.get('submittedAssessmentDecision');",
+                  "if (!pm.environment.get('submittedInternshipId') || decision === 'rejected') {",
+                  "  console.log('Skipping withdrawal: listing is not expected to be pending or active.');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('submittedInternshipId')) {",
+                  "  console.log('Skipping WithdrawInternship: submittedInternshipId is empty.');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Valid JSON response\", function () { pm.response.to.be.json; });",
+                  "const body = pm.response.json();",
+                  "pm.expect(body.success).to.eql(true);",
+                  "pm.expect(body.data.status).to.eql(\"withdrawn\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "RejectInvalidInternshipId",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/internships/not-a-valid-id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "internships",
+                "not-a-valid-id"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Valid JSON response\", function () { pm.response.to.be.json; });",
+                  "const body = pm.response.json();",
+                  "pm.expect(body.success).to.eql(false);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "Session Management",
       "item": [
         {
@@ -1325,6 +3465,50 @@
                 "auth",
                 "me"
               ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "StudentAccountDeletionRequiresAuthentication",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Student account deletion requires authentication', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/profile/delete"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "RecruiterAccountDeletionRequiresAuthentication",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Recruiter account deletion requires authentication', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/recruiter/account/delete"
             }
           },
           "response": []
@@ -1395,6 +3579,46 @@
     },
     {
       "key": "recruiterSearchTerm",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "testInternshipId",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "createdInternshipId",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "submittedInternshipId",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "bookmarkInternshipId",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "notificationId",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "feedbackEligibleApplicationId",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "feedbackId",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "emailVerificationOtp",
       "value": "",
       "type": "default"
     }

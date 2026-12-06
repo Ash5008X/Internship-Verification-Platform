@@ -89,6 +89,7 @@ export function adaptInternship(internship, userSkills = [], bookmarkedIds = [])
     id,
     role: internship.title,
     company: company.name || "Unknown Company",
+    companyLogoUrl: company.logoUrl || null,
     companyDomain: company.domain || company.website || "",
     initials: (company.name || "IC")
       .split(/\s+/)

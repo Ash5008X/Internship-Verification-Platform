@@ -24,6 +24,7 @@ function serializeProfile(user, company) {
         company: {
             id: company._id.toString(),
             name: company.name || "",
+            logoUrl: company.logoUrl || null,
             website: company.website || "",
             description: company.description || "",
             industry: company.industry || "",

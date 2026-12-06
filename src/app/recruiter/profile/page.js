@@ -17,6 +17,7 @@ const EMPTY_PROFILE = {
     },
     company: {
         name: "",
+        logoUrl: null,
         website: "",
         description: "",
         industry: "",
@@ -100,6 +101,11 @@ export default function RecruiterProfilePage() {
     const [avatarError, setAvatarError] = useState("");
     const [avatarSuccess, setAvatarSuccess] = useState("");
     const avatarInputRef = useRef(null);
+
+    const [companyLogoUploading, setCompanyLogoUploading] = useState(false);
+    const [companyLogoError, setCompanyLogoError] = useState("");
+    const [companyLogoSuccess, setCompanyLogoSuccess] = useState("");
+    const companyLogoInputRef = useRef(null);
 
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
     const [deletePassword, setDeletePassword] = useState("");
@@ -305,6 +311,62 @@ export default function RecruiterProfilePage() {
         }
     }
 
+    async function handleCompanyLogoChange(event) {
+        const file = event.target.files?.[0];
+        event.target.value = "";
+
+        if (!file) return;
+
+        setCompanyLogoError("");
+        setCompanyLogoSuccess("");
+
+        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+            setCompanyLogoError("Choose a JPG, PNG or WebP image.");
+            return;
+        }
+
+        if (file.size > 2 * 1024 * 1024) {
+            setCompanyLogoError("Company logos must be 2 MB or smaller.");
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append("file", file);
+        setCompanyLogoUploading(true);
+
+        try {
+            const response = await fetch("/api/recruiter/company/avatar", {
+                method: "POST",
+                body: formData,
+                credentials: "include",
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || "Unable to upload company logo.");
+            }
+
+            const logoUrl = result.data?.logoUrl;
+
+            setProfile((previous) => ({
+                ...previous,
+                company: { ...previous.company, logoUrl },
+            }));
+
+            setOriginalProfile((previous) => ({
+                ...previous,
+                company: { ...previous.company, logoUrl },
+            }));
+
+            setCompanyLogoSuccess("Company logo updated.");
+        } catch (err) {
+            setCompanyLogoError(err.message || "Unable to upload company logo.");
+        } finally {
+            setCompanyLogoUploading(false);
+        }
+    }
+
     async function handleDeleteAccount(event) {
         event.preventDefault();
         setDeleteError("");
@@ -456,19 +518,61 @@ export default function RecruiterProfilePage() {
                         description="Your organization's public identity on InternCheck."
                     >
                         <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-                            <div className="flex h-20 w-20 items-center justify-center rounded-2xl border border-primary/10 bg-rose-soft font-display text-2xl font-bold text-primary">
-                                {(profile.company.name || "C").slice(0, 1).toUpperCase()}
+                            <div className="relative h-20 w-20 shrink-0">
+                                {profile.company.logoUrl ? (
+                                    // eslint-disable-next-line @next/next/no-img-element
+                                    <img
+                                        src={profile.company.logoUrl}
+                                        alt={`${profile.company.name || "Company"} logo`}
+                                        className="h-20 w-20 rounded-2xl border border-border object-cover"
+                                    />
+                                ) : (
+                                    <div className="flex h-20 w-20 items-center justify-center rounded-2xl border border-primary/10 bg-rose-soft font-display text-2xl font-bold text-primary">
+                                        {(profile.company.name || "C").slice(0, 1).toUpperCase()}
+                                    </div>
+                                )}
+                                <button
+                                    type="button"
+                                    onClick={() => companyLogoInputRef.current?.click()}
+                                    disabled={companyLogoUploading}
+                                    aria-label="Upload company logo"
+                                    className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full border-2 border-background bg-primary text-white shadow-md hover:opacity-90 disabled:opacity-60"
+                                >
+                                    {companyLogoUploading ? (
+                                        <span className="h-3 w-3 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+                                    ) : (
+                                        <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2">
+                                            <path strokeLinecap="round" strokeLinejoin="round" d="m16 4 4 4M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16l-1 4Z" />
+                                        </svg>
+                                    )}
+                                </button>
+                                <input
+                                    ref={companyLogoInputRef}
+                                    type="file"
+                                    accept="image/jpeg,image/png,image/webp"
+                                    className="hidden"
+                                    onChange={handleCompanyLogoChange}
+                                />
                             </div>
                             <div className="min-w-0 flex-1">
                                 <h3 className="font-display text-lg font-bold text-text">
                                     {profile.company.name || "Your Company"}
                                 </h3>
                                 <p className="mt-1 text-xs text-text-muted">
-                                    Company identity and verification status
+                                    Company logo and verification status
                                 </p>
                                 <div className="mt-3">
                                     <StatusBadge status={profile.company.identityStatus} />
                                 </div>
+                                <p className="mt-2 text-[11px] text-text-muted">
+                                    JPG, PNG or WebP · Maximum 2 MB
+                                </p>
+                                {companyLogoError && (
+                                    <p className="mt-1 text-xs text-red-600">{companyLogoError}</p>
+                                )}
+                                {companyLogoSuccess && (
+                                    <p className="mt-1 text-xs text-success">{companyLogoSuccess}</p>
+                                )}
                             </div>
                         </div>
                     </ProfileSection>

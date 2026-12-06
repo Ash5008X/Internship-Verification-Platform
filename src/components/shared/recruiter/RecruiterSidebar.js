@@ -5,7 +5,7 @@ import { NavigationSkeleton } from "@/components/shared/loading/WorkspaceChromeS
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Avatar from "../../ui/Avatar";
-import {useState,useEffect} from "react";
+import { useState, useEffect } from "react";
 
 export default function RecruiterSidebar({
   recruiter,
@@ -33,6 +33,7 @@ export default function RecruiterSidebar({
         const response = await fetch("/api/recruiter/profile", {
           method: "GET",
           cache: "no-store",
+          credentials: "include",
         });
 
         const result = await response.json();
@@ -57,22 +58,27 @@ export default function RecruiterSidebar({
   }, [recruiter?.avatarUrl, recruiter?.profile?.avatarUrl]);
 
   const recruiterName =
-    [recruiter?.firstName, recruiter?.lastName].filter(Boolean).join(" ") ||
+    [recruiter?.firstName, recruiter?.lastName]
+      .filter(Boolean)
+      .join(" ") ||
     recruiter?.fullName ||
     recruiter?.name ||
     "Recruiter";
 
   const companyName =
-  profileDetails.companyName ||
-  recruiter?.companyName ||
-  recruiter?.company?.name ||
-  "Your Company";
+    profileDetails.companyName ||
+    recruiter?.companyName ||
+    recruiter?.company?.name ||
+    "Your Company";
 
-const jobTitle =
-  profileDetails.jobTitle ||
-  recruiter?.jobTitle ||
-  recruiter?.recruiterProfile?.jobTitle ||
-  "Recruiter";
+  const jobTitle =
+    profileDetails.jobTitle ||
+    recruiter?.jobTitle ||
+    recruiter?.recruiterProfile?.jobTitle ||
+    "Recruiter";
+
+  // Account verification is determined by the account status.
+  const isVerified = recruiter?.status === "active";
 
   const navItems = [
     {
@@ -222,10 +228,22 @@ const jobTitle =
               <p className="font-ui font-bold text-xs text-text truncate">
                 {recruiterName}
               </p>
-              <div className={`mt-0.5 flex items-center gap-1 text-[11px] ${recruiter?.isEmailVerified ? "text-success" : "text-warning"}`}>
-                <span className={`h-1.5 w-1.5 rounded-full ${recruiter?.isEmailVerified ? "bg-success" : "bg-warning"}`} />
+
+              <div
+                className={`mt-0.5 flex items-center gap-1 text-[11px] ${
+                  isVerified ? "text-success" : "text-warning"
+                }`}
+              >
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    isVerified ? "bg-success" : "bg-warning"
+                  }`}
+                />
+
                 <span className="font-ui font-medium">
-                  {recruiter?.isEmailVerified ? "Verified Recruiter" : "Pending Verification"}
+                  {isVerified
+                    ? "Verified Recruiter"
+                    : "Pending Verification"}
                 </span>
               </div>
             </div>

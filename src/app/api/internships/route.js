@@ -830,7 +830,7 @@ export async function GET(request) {
         const internships = await Internship.find(query)
             .populate({
                 path: "companyId",
-                select: "name domain website industry headquarters identityStatus",
+                select: "name domain website industry headquarters identityStatus logoUrl",
             })
             .sort(sortOptions[sort])
             .skip(skip)

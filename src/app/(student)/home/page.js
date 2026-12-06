@@ -98,8 +98,17 @@ function InternshipCard({ internship, onApply, applyingId }) {
   return (
     <article className="rounded-2xl border border-border bg-surface p-5 transition hover:border-primary/40 hover:shadow-sm">
       <div className="flex items-start gap-3">
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-rose-soft text-lg font-bold text-primary">
-          {company.charAt(0).toUpperCase()}
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-rose-soft text-lg font-bold text-primary">
+          {internship.company?.logoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={internship.company.logoUrl}
+              alt={`${company} logo`}
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            company.charAt(0).toUpperCase()
+          )}
         </div>
 
         <div className="min-w-0 flex-1">
@@ -539,7 +548,7 @@ export default function StudentDashboardPage() {
               Explore internships
             </Link>
 
-            {!student?.isEmailVerified && (
+            {student?.status !== "active"  && (
               <Link
                 href="/profile"
                 className="rounded-xl border border-border px-5 py-3 text-sm font-semibold text-text transition hover:bg-background"

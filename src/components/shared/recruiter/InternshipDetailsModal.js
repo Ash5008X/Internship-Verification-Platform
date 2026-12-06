@@ -1,3 +1,4 @@
+
 "use client";
 
 export default function InternshipDetailsModal({
@@ -51,11 +52,6 @@ export default function InternshipDetailsModal({
         medium: "bg-amber-500/10 text-amber-600",
         high: "bg-red-500/10 text-red-600",
         critical: "bg-red-500/10 text-red-600",
-    };
-
-    const verificationStyles = {
-        passed: "bg-success/10 text-success",
-        failed: "bg-red-500/10 text-red-600",
     };
 
     return (
@@ -301,54 +297,6 @@ export default function InternshipDetailsModal({
                                 </p>
                             </div>
                         )}
-
-                        <div className="mt-5">
-                            <h4 className="font-ui text-xs font-bold text-text">
-                                Company verification checks
-                            </h4>
-
-                            {internship.verificationChecks?.length ? (
-                                <div className="mt-2 space-y-2">
-                                    {internship.verificationChecks.map((check) => (
-                                        <div
-                                            key={check.id}
-                                            className="flex flex-col gap-2 rounded-xl border border-border p-3 sm:flex-row sm:items-start sm:justify-between"
-                                        >
-                                            <div>
-                                                <p className="text-xs font-bold text-text">
-                                                    {formatStatus(check.checkType)}
-                                                </p>
-
-                                                {check.notes && (
-                                                    <p className="mt-1 text-xs leading-5 text-text-secondary">
-                                                        {check.notes}
-                                                    </p>
-                                                )}
-
-                                                {check.evidence && (
-                                                    <p className="mt-1 break-all text-[10px] text-text-muted">
-                                                        Evidence:{" "}
-                                                        {typeof check.evidence === "string"
-                                                            ? check.evidence
-                                                            : JSON.stringify(check.evidence)}
-                                                    </p>
-                                                )}
-                                            </div>
-
-                                            <span
-                                                className={`w-fit rounded-full px-2.5 py-1 text-[10px] font-bold ${verificationStyles[check.status] || "bg-amber-500/10 text-amber-600"}`}
-                                            >
-                                                {formatStatus(check.status)}
-                                            </span>
-                                        </div>
-                                    ))}
-                            </div>
-                            ) : (
-                                <p className="mt-2 text-xs text-text-muted">
-                                    No verification records are linked to this assessment.
-                                </p>
-                            )}
-                        </div>
                     </section>
                 </div>
 

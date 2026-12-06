@@ -24,6 +24,7 @@ export default function InternshipCard({
     skills = [],
     matchPercentage,
     initials,
+    companyLogoUrl,
   } = internship;
 
   return (
@@ -49,6 +50,7 @@ export default function InternshipCard({
           <Avatar
             name={company}
             initials={initials}
+            src={companyLogoUrl}
             size="md"
             className="shrink-0 rounded-[var(--radius-md)]"
           />

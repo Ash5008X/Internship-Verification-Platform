@@ -40,6 +40,19 @@ const companySchema = new mongoose.Schema(
             default: "",
         },
 
+        logoUrl: {
+            type: String,
+            trim: true,
+            default: null,
+        },
+
+        logoPublicId: {
+            type: String,
+            trim: true,
+            default: null,
+            select: false,
+        },
+
         industry: {
             type: String,
             trim: true,
