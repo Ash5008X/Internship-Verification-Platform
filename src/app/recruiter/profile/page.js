@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -50,6 +49,51 @@ const ALLOWED_IMAGE_TYPES = [
     "image/webp",
 ];
 
+function getCompanyIdentityStatus(recruiter, company) {
+    if (recruiter?.isEmailVerified) {
+        return "verified";
+    }
+
+    return (
+        company?.identityStatus ||
+        (recruiter?.status === "pending"
+            ? "pending"
+            : recruiter?.status === "active"
+                ? "verified"
+                : "unverified")
+    );
+}
+
+function normalizeProfile(data) {
+    const recruiter = {
+        ...EMPTY_PROFILE.recruiter,
+        ...data?.recruiter,
+        isEmailVerified: Boolean(
+            data?.recruiter?.isEmailVerified
+        ),
+    };
+
+    const company = {
+        ...EMPTY_PROFILE.company,
+        ...data?.company,
+        logoUrl: data?.company?.logoUrl || null,
+        identityStatus: getCompanyIdentityStatus(
+            recruiter,
+            data?.company
+        ),
+        headquarters: {
+            ...EMPTY_PROFILE.company.headquarters,
+            ...data?.company?.headquarters,
+        },
+    };
+
+    return {
+        recruiter,
+        company,
+    };
+}
+
+// Recruiter avatar: exactly 80x80px like student profile.
 function Avatar({ name, imageUrl }) {
     const initials = (name || "Recruiter")
         .split(" ")
@@ -64,13 +108,13 @@ function Avatar({ name, imageUrl }) {
             <img
                 src={imageUrl}
                 alt="Recruiter profile"
-                className="h-24 w-24 rounded-full border border-border object-cover"
+                className="h-20 w-20 shrink-0 rounded-full border border-border object-cover"
             />
         );
     }
 
     return (
-        <div className="flex h-24 w-24 items-center justify-center rounded-full bg-rose-soft font-display text-2xl font-bold text-primary">
+        <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-rose-soft font-display text-xl font-bold text-primary">
             {initials}
         </div>
     );
@@ -102,62 +146,65 @@ function StatusBadge({ status }) {
     );
 }
 
-function UploadButton({ inputRef, uploading, label }) {
+// Compact button for recruiter avatar; company button retains its existing size.
+function UploadButton({
+    inputRef,
+    uploading,
+    label,
+    compact = false,
+}) {
     return (
-        <>
-            <input
-                ref={inputRef}
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                className="hidden"
-            />
-
-            <button
-                type="button"
-                disabled={uploading}
-                onClick={() => inputRef.current?.click()}
-                title={label}
-                aria-label={label}
-                className="absolute -bottom-1 -right-1 flex h-10 w-10 items-center justify-center rounded-full border-2 border-background bg-primary text-white shadow-lg transition hover:scale-105 disabled:opacity-50"
-            >
-                {uploading ? (
-                    <svg
-                        className="h-5 w-5 animate-spin"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                    >
-                        <circle
-                            cx="12"
-                            cy="12"
-                            r="9"
-                            stroke="currentColor"
-                            strokeWidth="3"
-                            opacity=".25"
-                        />
-                        <path
-                            d="M21 12a9 9 0 0 0-9-9"
-                            stroke="currentColor"
-                            strokeWidth="3"
-                            strokeLinecap="round"
-                        />
-                    </svg>
-                ) : (
-                    <svg
-                        viewBox="0 0 24 24"
-                        className="h-5 w-5"
-                        fill="none"
+        <button
+            type="button"
+            disabled={uploading}
+            onClick={() => inputRef.current?.click()}
+            title={label}
+            aria-label={label}
+            className={`absolute -bottom-1 -right-1 z-10 flex items-center justify-center rounded-full border-2 border-background bg-primary text-white shadow-md transition-transform hover:scale-105 disabled:opacity-50 ${
+                compact ? "h-8 w-8" : "h-12 w-12"
+            }`}
+        >
+            {uploading ? (
+                <svg
+                    className={`${
+                        compact ? "h-4 w-4" : "h-5 w-5"
+                    } animate-spin`}
+                    viewBox="0 0 24 24"
+                    fill="none"
+                >
+                    <circle
+                        cx="12"
+                        cy="12"
+                        r="9"
                         stroke="currentColor"
-                        strokeWidth="2"
-                    >
-                        <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L9 17l-4 1 1-4Z"
-                        />
-                    </svg>
-                )}
-            </button>
-        </>
+                        strokeWidth="3"
+                        opacity=".25"
+                    />
+                    <path
+                        d="M21 12a9 9 0 0 0-9-9"
+                        stroke="currentColor"
+                        strokeWidth="3"
+                        strokeLinecap="round"
+                    />
+                </svg>
+            ) : (
+                <svg
+                    viewBox="0 0 24 24"
+                    className={
+                        compact ? "h-4 w-4" : "h-6 w-6"
+                    }
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                >
+                    <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="m16 4 4 4M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16l-1 4Z"
+                    />
+                </svg>
+            )}
+        </button>
     );
 }
 
@@ -196,31 +243,7 @@ export default function RecruiterProfilePage() {
                 );
             }
 
-            const data = {
-                recruiter: {
-                    ...EMPTY_PROFILE.recruiter,
-                    ...result.data.recruiter,
-                    isEmailVerified: Boolean(
-                        result.data.recruiter?.isEmailVerified
-                    ),
-                },
-                company: {
-                    ...EMPTY_PROFILE.company,
-                    ...result.data.company,
-                    logoUrl: result.data.company?.logoUrl || null,
-                    identityStatus:
-                        result.data.company?.identityStatus ||
-                        (result.data.recruiter?.status === "active"
-                            ? "verified"
-                            : result.data.recruiter?.status === "pending"
-                                ? "pending"
-                                : "unverified"),
-                    headquarters: {
-                        ...EMPTY_PROFILE.company.headquarters,
-                        ...result.data.company?.headquarters,
-                    },
-                },
-            };
+            const data = normalizeProfile(result.data);
 
             setProfile(data);
             setOriginalProfile(data);
@@ -277,7 +300,7 @@ export default function RecruiterProfilePage() {
         setSuccess("");
     }
 
-    // Upload recruiter profile picture.
+    // Recruiter profile picture upload.
     async function handleAvatarUpload(event) {
         const file = event.target.files?.[0];
 
@@ -310,7 +333,11 @@ export default function RecruiterProfilePage() {
 
             const result = await response.json();
 
-            if (!response.ok || !result.success || !result.data?.avatarUrl) {
+            if (
+                !response.ok ||
+                !result.success ||
+                !result.data?.avatarUrl
+            ) {
                 throw new Error(
                     result.message || "Unable to upload profile picture."
                 );
@@ -337,14 +364,15 @@ export default function RecruiterProfilePage() {
             setSuccess("Profile picture updated successfully.");
         } catch (err) {
             setError(
-                err.message || "Something went wrong while uploading your picture."
+                err.message ||
+                "Something went wrong while uploading your picture."
             );
         } finally {
             setUploadingAvatar(false);
         }
     }
 
-    // Upload company logo.
+    // Company logo upload.
     async function handleLogoUpload(event) {
         const file = event.target.files?.[0];
 
@@ -380,7 +408,11 @@ export default function RecruiterProfilePage() {
 
             const result = await response.json();
 
-            if (!response.ok || !result.success || !result.data?.logoUrl) {
+            if (
+                !response.ok ||
+                !result.success ||
+                !result.data?.logoUrl
+            ) {
                 throw new Error(
                     result.message || "Unable to upload company logo."
                 );
@@ -407,11 +439,42 @@ export default function RecruiterProfilePage() {
             setSuccess("Company logo updated successfully.");
         } catch (err) {
             setError(
-                err.message || "Something went wrong while uploading the company logo."
+                err.message ||
+                "Something went wrong while uploading the company logo."
             );
         } finally {
             setUploadingLogo(false);
         }
+    }
+
+    // Update frontend state after successful OTP verification.
+    function handleEmailVerified() {
+        setProfile((previous) => ({
+            ...previous,
+            recruiter: {
+                ...previous.recruiter,
+                isEmailVerified: true,
+            },
+            company: {
+                ...previous.company,
+                identityStatus: "verified",
+            },
+        }));
+
+        setOriginalProfile((previous) => ({
+            ...previous,
+            recruiter: {
+                ...previous.recruiter,
+                isEmailVerified: true,
+            },
+            company: {
+                ...previous.company,
+                identityStatus: "verified",
+            },
+        }));
+
+        setSuccess("Email verified successfully.");
+        setError("");
     }
 
     function cancelEditing() {
@@ -447,32 +510,28 @@ export default function RecruiterProfilePage() {
                 );
             }
 
-            const updated = {
+            const updated = normalizeProfile({
                 recruiter: {
-                    ...EMPTY_PROFILE.recruiter,
                     ...result.data.recruiter,
-                    isEmailVerified: Boolean(
-                        result.data.recruiter?.isEmailVerified
-                    ),
                     avatarUrl:
                         result.data.recruiter?.avatarUrl ||
                         profile.recruiter.avatarUrl,
+                    isEmailVerified:
+                        profile.recruiter.isEmailVerified ||
+                        result.data.recruiter?.isEmailVerified,
                 },
                 company: {
-                    ...EMPTY_PROFILE.company,
                     ...result.data.company,
                     logoUrl:
                         result.data.company?.logoUrl ||
                         profile.company.logoUrl,
                     identityStatus:
-                        result.data.company?.identityStatus ||
-                        profile.company.identityStatus,
-                    headquarters: {
-                        ...EMPTY_PROFILE.company.headquarters,
-                        ...result.data.company?.headquarters,
-                    },
+                        profile.recruiter.isEmailVerified
+                            ? "verified"
+                            : result.data.company?.identityStatus ||
+                              profile.company.identityStatus,
                 },
-            };
+            });
 
             setProfile(updated);
             setOriginalProfile(updated);
@@ -528,7 +587,7 @@ export default function RecruiterProfilePage() {
         <div className="min-h-screen bg-background">
             <div className="mx-auto max-w-[1100px] space-y-7 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
 
-                {/* Header */}
+                {/* Page Header */}
                 <section>
                     <div className="mb-1 flex items-center gap-2">
                         <span className="h-2 w-2 rounded-full bg-primary" />
@@ -585,7 +644,7 @@ export default function RecruiterProfilePage() {
                     </div>
                 </section>
 
-                {/* Messages */}
+                {/* Error and Success Messages */}
                 {error && (
                     <div className="rounded-xl border border-red-500/20 bg-red-500/5 px-4 py-3 text-sm text-red-600">
                         {error}
@@ -598,7 +657,6 @@ export default function RecruiterProfilePage() {
                     </div>
                 )}
 
-                {/* Main content. Intentionally NOT a form. */}
                 <div className="space-y-7">
 
                     {/* Company Identity */}
@@ -627,6 +685,7 @@ export default function RecruiterProfilePage() {
                                     inputRef={logoInputRef}
                                     uploading={uploadingLogo}
                                     label="Change company logo"
+                                    compact
                                 />
 
                                 <input
@@ -667,7 +726,8 @@ export default function RecruiterProfilePage() {
                     >
                         <div className="mb-5 flex items-center gap-4 border-b border-border pb-5">
 
-                            <div className="relative h-24 w-24 shrink-0">
+                            {/* Recruiter avatar and upload button */}
+                            <div className="relative h-20 w-20 shrink-0">
                                 <Avatar
                                     name={profile.recruiter.name}
                                     imageUrl={profile.recruiter.avatarUrl}
@@ -677,6 +737,7 @@ export default function RecruiterProfilePage() {
                                     inputRef={avatarInputRef}
                                     uploading={uploadingAvatar}
                                     label="Change profile picture"
+                                    compact
                                 />
 
                                 <input
@@ -688,16 +749,16 @@ export default function RecruiterProfilePage() {
                                 />
                             </div>
 
-                            <div>
-                                <h3 className="font-ui text-sm font-bold text-text">
+                            <div className="min-w-0">
+                                <h3 className="font-ui text-base font-bold text-text">
                                     {profile.recruiter.name}
                                 </h3>
 
-                                <p className="mt-1 text-xs text-text-muted">
+                                <p className="mt-1 text-sm text-text-muted">
                                     {profile.recruiter.jobTitle || "Recruiter"}
                                 </p>
 
-                                <p className="mt-2 text-[11px] text-text-muted">
+                                <p className="mt-2 text-xs text-text-muted">
                                     JPG, PNG or WebP · Maximum 2 MB
                                 </p>
                             </div>
@@ -723,27 +784,13 @@ export default function RecruiterProfilePage() {
                                     disabled
                                 />
 
-                                <EmailVerification
-                                    email={profile.recruiter.email}
-                                    isVerified={profile.recruiter.isEmailVerified}
-                                    onVerified={() => {
-                                        setProfile((previous) => ({
-                                            ...previous,
-                                            recruiter: {
-                                                ...previous.recruiter,
-                                                isEmailVerified: true,
-                                            },
-                                        }));
-
-                                        setOriginalProfile((previous) => ({
-                                            ...previous,
-                                            recruiter: {
-                                                ...previous.recruiter,
-                                                isEmailVerified: true,
-                                            },
-                                        }));
-                                    }}
-                                />
+                                {!profile.recruiter.isEmailVerified && (
+                                    <EmailVerification
+                                        email={profile.recruiter.email}
+                                        isVerified={false}
+                                        onVerified={handleEmailVerified}
+                                    />
+                                )}
                             </div>
 
                             <FormField
@@ -895,7 +942,7 @@ export default function RecruiterProfilePage() {
                             <button
                                 type="button"
                                 onClick={cancelEditing}
-                                disabled={saving}
+                                disabled={saving || uploadingAvatar || uploadingLogo}
                                 className="rounded-xl border border-border px-5 py-3 font-ui text-xs font-bold text-text-secondary hover:bg-surface-alt disabled:opacity-50"
                             >
                                 Cancel
