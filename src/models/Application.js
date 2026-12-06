@@ -1,4 +1,3 @@
-
 import mongoose from "mongoose";
 
 const applicationSchema = new mongoose.Schema(
@@ -13,6 +12,25 @@ const applicationSchema = new mongoose.Schema(
             type: mongoose.Schema.Types.ObjectId,
             ref: "Internship",
             required: true,
+        },
+
+        internshipSnapshot: {
+            title: { type: String, default: "" },
+            category: { type: String, default: "" },
+            workMode: { type: String, default: "unspecified" },
+            location: {
+                city: { type: String, default: "" },
+                state: { type: String, default: "" },
+                country: { type: String, default: "" },
+            },
+            applicationMethod: { type: String, default: "external" },
+            applicationUrl: { type: String, default: null },
+            companyId: {
+                name: { type: String, default: "" },
+                logoUrl: { type: String, default: null },
+                website: { type: String, default: null },
+            },
+            listingRemoved: { type: Boolean, default: false },
         },
 
         cvId: {

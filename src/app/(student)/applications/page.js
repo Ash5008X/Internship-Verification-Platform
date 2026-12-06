@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -59,13 +58,19 @@ function getLocation(internship) {
 
   if (!location) return "Location not specified";
 
-  return [location.city, location.state]
-    .filter(Boolean)
-    .join(", ") || "Location not specified";
+  return (
+    [location.city, location.state]
+      .filter(Boolean)
+      .join(", ") || "Location not specified"
+  );
+}
+
+function getInternshipDetails(application) {
+  return application.internshipId || application.internshipSnapshot || null;
 }
 
 function ApplicationCard({ application, onWithdraw, withdrawing }) {
-  const internship = application.internshipId;
+  const internship = getInternshipDetails(application);
   const status = statusConfig[application.status] || statusConfig.applied;
 
   if (!internship) return null;
@@ -74,8 +79,10 @@ function ApplicationCard({ application, onWithdraw, withdrawing }) {
     application.status
   );
 
+  const listingRemoved = Boolean(internship.listingRemoved);
+
   return (
-    <article className="rounded-[var(--radius-lg)] border border-border bg-surface p-4 sm:p-5 shadow-xs transition-colors hover:border-primary/30">
+    <article className="rounded-[var(--radius-lg)] border border-border bg-surface p-4 shadow-xs transition-colors hover:border-primary/30 sm:p-5">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex min-w-0 gap-3">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-border bg-surface-muted font-display text-lg text-primary">
@@ -83,13 +90,19 @@ function ApplicationCard({ application, onWithdraw, withdrawing }) {
           </div>
 
           <div className="min-w-0">
-            <h3 className="font-display text-lg text-text leading-snug">
+            <h3 className="font-display text-lg leading-snug text-text">
               {internship.title}
             </h3>
 
             <p className="mt-1 text-sm font-medium text-text-secondary">
               {getCompanyName(internship)}
             </p>
+
+            {listingRemoved && (
+              <p className="mt-1 text-xs font-medium text-text-muted">
+                Listing no longer available
+              </p>
+            )}
 
             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-text-muted">
               <span>{getLocation(internship)}</span>
@@ -137,7 +150,8 @@ function ApplicationCard({ application, onWithdraw, withdrawing }) {
         </div>
 
         <div className="flex flex-wrap items-center gap-4">
-          {internship.applicationUrl &&
+          {!listingRemoved &&
+            internship.applicationUrl &&
             application.applicationMethod === "external" && (
               <a
                 href={internship.applicationUrl}
@@ -207,8 +221,10 @@ export default function ApplicationsPage() {
   }, [fetchApplications]);
 
   const handleWithdraw = async (application) => {
+    const internship = getInternshipDetails(application);
+
     const confirmed = window.confirm(
-      `Withdraw your application for ${application.internshipId?.title || "this internship"}?`
+      `Withdraw your application for ${internship?.title || "this internship"}?`
     );
 
     if (!confirmed) return;
@@ -267,7 +283,8 @@ export default function ApplicationsPage() {
 
   const filteredApplications = useMemo(() => {
     return applications.filter((application) => {
-      const internship = application.internshipId;
+      const internship = getInternshipDetails(application);
+
       if (!internship) return false;
 
       const matchesFilter =
@@ -289,21 +306,21 @@ export default function ApplicationsPage() {
 
   return (
     <div className="min-h-full w-full bg-background font-ui text-text antialiased">
-      <main className="flex-1 min-w-0 w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <main className="mx-auto min-w-0 w-full max-w-[1600px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
         <section className="mb-6">
-          <div className="flex items-center gap-2 mb-2">
-            <span className="w-2 h-2 rounded-full bg-primary" />
+          <div className="mb-2 flex items-center gap-2">
+            <span className="h-2 w-2 rounded-full bg-primary" />
             <span className="text-xs font-bold uppercase tracking-wider text-text-muted">
               Student Portal
             </span>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <h1 className="font-display text-3xl sm:text-4xl text-text tracking-tight">
+              <h1 className="font-display text-3xl tracking-tight text-text sm:text-4xl">
                 My Applications.
               </h1>
-              <p className="text-sm text-text-secondary mt-1">
+              <p className="mt-1 text-sm text-text-secondary">
                 Keep track of your applications and every step that follows.
               </p>
             </div>
@@ -326,19 +343,19 @@ export default function ApplicationsPage() {
           ].map((item) => (
             <div
               key={item.label}
-              className="rounded-[var(--radius-lg)] border border-border bg-surface p-4 sm:p-5 shadow-xs"
+              className="rounded-[var(--radius-lg)] border border-border bg-surface p-4 shadow-xs sm:p-5"
             >
               <p className="text-xs font-medium text-text-muted">
                 {item.label}
               </p>
-              <p className="mt-2 font-display text-2xl sm:text-3xl text-text tabular-nums">
+              <p className="mt-2 font-display text-2xl tabular-nums text-text sm:text-3xl">
                 {loading ? "—" : item.value}
               </p>
             </div>
           ))}
         </section>
 
-        <section className="rounded-[var(--radius-lg)] border border-border bg-surface p-4 sm:p-5 shadow-xs">
+        <section className="rounded-[var(--radius-lg)] border border-border bg-surface p-4 shadow-xs sm:p-5">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div>
               <h2 className="font-display text-lg text-text">

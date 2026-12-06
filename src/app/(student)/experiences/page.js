@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
@@ -13,166 +14,345 @@ const statuses = [
   { label: "Withdrawn", value: "withdrawn" },
 ];
 
-const experienceSections = [
-  { key: "applicationExperience", title: "Application experience" },
-  { key: "interviewExperience", title: "Interview experience" },
-  { key: "workExperience", title: "Work experience" },
-  { key: "outcome", title: "Outcome" },
-  { key: "feedback", title: "Additional feedback" },
-];
-
 const controlClass =
   "w-full rounded-xl border border-border bg-background px-3.5 py-3 text-sm text-text outline-none transition placeholder:text-text-muted focus:border-primary focus:ring-2 focus:ring-primary/10";
 
 function formatDate(date) {
   if (!date) return "Date unavailable";
 
-  const parsedDate = new Date(date);
+  const parsed = new Date(date);
 
-  if (Number.isNaN(parsedDate.getTime())) {
+  if (Number.isNaN(parsed.getTime())) {
     return "Date unavailable";
   }
 
-  return parsedDate.toLocaleDateString("en-IN", {
+  return parsed.toLocaleDateString("en-IN", {
     day: "numeric",
     month: "short",
     year: "numeric",
   });
 }
 
-function Rating({ value }) {
-  if (!value) {
+function formatStatus(status) {
+  if (!status) return "Not specified";
+
+  return status.charAt(0).toUpperCase() + status.slice(1);
+}
+
+function getInitials(name = "Student") {
+  return name
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
+}
+
+function getCategory(rating) {
+  if (rating === null || rating === undefined) return "Unrated";
+  if (rating >= 4) return "Positive";
+  if (rating === 3) return "Neutral";
+  return "Negative";
+}
+
+const categoryStyles = {
+  Positive: "bg-success/10 text-success border-success/20",
+  Neutral: "bg-warning/10 text-warning border-warning/20",
+  Negative: "bg-danger/10 text-danger border-danger/20",
+  Unrated: "bg-surface-alt text-text-muted border-border",
+};
+
+const statusStyles = {
+  applied: "bg-violet-500/10 text-violet-400 border-violet-500/20",
+  interviewed: "bg-purple-500/10 text-purple-400 border-purple-500/20",
+  offered: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
+  interned: "bg-primary/10 text-primary border-primary/20",
+  completed: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
+  rejected: "bg-red-500/10 text-red-400 border-red-500/20",
+  withdrawn: "bg-surface-alt text-text-muted border-border",
+};
+
+function Avatar({ name }) {
+  return (
+    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-rose-soft text-sm font-bold text-primary">
+      {getInitials(name)}
+    </div>
+  );
+}
+
+function CategoryBadge({ rating }) {
+  const category = getCategory(rating);
+
+  return (
+    <span
+      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold ${categoryStyles[category]}`}
+    >
+      <span className="h-2 w-2 rounded-full bg-current" />
+      {category}
+    </span>
+  );
+}
+
+function StarRating({ rating, large = false }) {
+  if (rating === null || rating === undefined) {
     return (
       <span className="text-xs text-text-muted">
-        Not rated
+        No rating
       </span>
     );
   }
 
   return (
-    <div
-      className="flex items-center gap-1.5"
-      aria-label={`Rated ${value} out of 5`}
-    >
-      <span className="text-amber-400">★</span>
-      <span className="text-sm font-semibold text-text">
-        {value}/5
-      </span>
+    <div className="inline-flex items-center gap-0.5">
+      {[1, 2, 3, 4, 5].map((star) => (
+        <span
+          key={star}
+          className={`${
+            large ? "text-2xl" : "text-lg"
+          } ${
+            star <= rating
+              ? "text-amber-400"
+              : "text-text-muted/25"
+          }`}
+        >
+          ★
+        </span>
+      ))}
     </div>
   );
 }
 
 function StatusBadge({ status }) {
-  const styles = {
-    applied: "bg-violet-500/10 text-violet-400 border-violet-500/20",
-    interviewed: "bg-purple-500/10 text-purple-400 border-purple-500/20",
-    offered: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
-    interned: "bg-primary/10 text-primary border-primary/20",
-    completed: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
-    rejected: "bg-red-500/10 text-red-400 border-red-500/20",
-    withdrawn: "bg-surface-alt text-text-muted border-border",
-  };
-
-  const label =
-    statuses.find((item) => item.value === status)?.label ||
-    status ||
-    "Unspecified";
-
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold capitalize ${
-        styles[status] || "border-border bg-surface-alt text-text-muted"
+      className={`inline-flex rounded-full border px-3 py-1 text-xs font-semibold ${
+        statusStyles[status] ||
+        "border-border bg-surface-alt text-text-muted"
       }`}
     >
-      {label}
+      {formatStatus(status)}
     </span>
   );
 }
 
-function ExperienceCard({ experience }) {
-  const company = experience.companyId;
-  const internship = experience.internshipId;
+function FeedbackCard({ item, onRead }) {
+  const studentName = item.studentId?.name || "Anonymous student";
+  const university =
+    item.studentId?.profile?.college || "University not specified";
 
-  const sections = experienceSections.filter(({ key }) => {
-    const content = experience[key];
-    return typeof content === "string" && content.trim().length > 0;
-  });
-
-  const companyName = company?.name || "Unknown company";
+  const internship = item.internshipId;
+  const company = item.companyId;
 
   return (
-    <article className="rounded-2xl border border-border bg-surface p-5 transition-all duration-200 hover:border-primary/40 hover:shadow-lg hover:shadow-black/5 sm:p-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
+    <article className="rounded-2xl border border-border bg-surface p-5 transition-all duration-200 hover:border-primary/30 hover:shadow-lg hover:shadow-black/5 sm:p-6">
+      <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-lg font-bold text-primary">
-            {companyName.charAt(0).toUpperCase()}
-          </div>
+          <Avatar name={studentName} />
 
           <div className="min-w-0">
-            <h2 className="truncate text-base font-bold text-text sm:text-lg">
-              {companyName}
-            </h2>
+            <h3 className="truncate text-sm font-bold text-text sm:text-base">
+              {studentName}
+            </h3>
 
-            <p className="mt-1 truncate text-sm text-text-muted">
-              {internship?.title || "Internship experience"}
+            <p className="mt-1 truncate text-xs text-text-muted sm:text-sm">
+              {university}
             </p>
           </div>
         </div>
 
-        <div className="flex flex-col items-start gap-2 sm:items-end">
-          <StatusBadge status={experience.employmentStatus} />
-          <Rating value={experience.rating} />
-        </div>
+        <CategoryBadge rating={item.rating} />
       </div>
 
-      {company?.industry && (
-        <div className="mt-4">
-          <span className="text-xs font-semibold uppercase tracking-wider text-text-muted">
-            {company.industry}
-          </span>
-        </div>
-      )}
+      <div className="mt-5">
+        <h3 className="text-sm font-bold text-text">
+          {internship?.title || "Internship experience"}
+        </h3>
 
-      {sections.length > 0 ? (
-        <div className="mt-5 space-y-5">
-          {sections.map(({ key, title }) => (
-            <div key={key}>
-              <h3 className="mb-2 text-sm font-semibold text-primary">
-                {title}
-              </h3>
-
-              <p className="whitespace-pre-line break-words text-sm leading-7 text-text-secondary">
-                {experience[key]}
-              </p>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <p className="mt-5 text-sm text-text-muted">
-          No written experience details were provided.
+        <p className="mt-1 text-xs text-text-muted">
+          {internship?.category || company?.industry || "General"} ·{" "}
+          {formatStatus(item.employmentStatus)}
         </p>
-      )}
+      </div>
 
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-        <div className="flex flex-wrap items-center gap-2">
-          {internship?.category && (
-            <span className="rounded-md bg-surface-alt px-2.5 py-1 text-xs text-text-secondary">
-              {internship.category}
-            </span>
-          )}
+      <div className="mt-5 flex items-center justify-between gap-3">
+        <StarRating rating={item.rating} />
 
-          {internship?.workMode && (
-            <span className="rounded-md bg-surface-alt px-2.5 py-1 text-xs capitalize text-text-secondary">
-              {internship.workMode}
-            </span>
-          )}
-        </div>
-
-        <span className="text-xs text-text-muted">
-          Shared {formatDate(experience.createdAt)}
+        <span className="shrink-0 text-xs text-text-muted">
+          {formatDate(item.createdAt)}
         </span>
       </div>
+
+      <p className="mt-5 line-clamp-3 whitespace-pre-line break-words text-sm leading-7 text-text-secondary">
+        {item.experience || "No written experience was provided."}
+      </p>
+
+      <div className="mt-5 flex items-center justify-between gap-3 border-t border-border pt-4">
+        <span className="text-xs text-text-muted">
+          Student experience
+        </span>
+
+        <button
+          type="button"
+          onClick={() => onRead(item)}
+          className="rounded-xl border border-border px-4 py-2.5 text-sm font-semibold text-text-secondary transition hover:border-primary/30 hover:bg-rose-soft hover:text-primary"
+        >
+          Read Feedback
+        </button>
+      </div>
     </article>
+  );
+}
+
+function FeedbackDetailsModal({ item, onClose }) {
+  if (!item) return null;
+
+  const studentName = item.studentId?.name || "Anonymous student";
+  const university =
+    item.studentId?.profile?.college || "University not specified";
+
+  const internship = item.internshipId;
+  const company = item.companyId;
+
+  const sections = [
+    {
+      title: "Student Experience",
+      content: item.experience,
+    },
+    {
+      title: "Field of Improvements",
+      content: item.improvements,
+    },
+  ].filter(
+    (section) =>
+      typeof section.content === "string" &&
+      section.content.trim().length > 0
+  );
+
+  return (
+    <div
+      className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) {
+          onClose();
+        }
+      }}
+    >
+      <div className="absolute inset-0 bg-[#21131d]/55 backdrop-blur-md" />
+
+      <div className="relative flex h-[92vh] max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-white/60 bg-white/95 shadow-[0_30px_100px_rgba(30,10,25,0.35)] backdrop-blur-2xl dark:border-white/15 dark:bg-[#211923]/95 sm:rounded-3xl">
+        <header className="flex shrink-0 items-start justify-between gap-4 border-b border-border px-5 py-5 sm:px-8">
+          <div>
+            <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-primary">
+              Student Experience
+            </span>
+
+            <h2 className="mt-1 font-display text-xl font-bold text-text sm:text-2xl">
+              Feedback Details
+            </h2>
+
+            <p className="mt-1 text-xs text-text-muted">
+              Submitted {formatDate(item.createdAt)}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close feedback"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border text-lg text-text-secondary transition hover:bg-rose-soft hover:text-primary"
+          >
+            ✕
+          </button>
+        </header>
+
+        <div className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-5 py-6 sm:px-8">
+          <div className="flex items-center gap-3">
+            <Avatar name={studentName} />
+
+            <div className="min-w-0 flex-1">
+              <h3 className="truncate font-display text-lg font-bold text-text">
+                {studentName}
+              </h3>
+
+              <p className="mt-1 truncate text-sm text-text-muted">
+                {university}
+              </p>
+            </div>
+
+            <CategoryBadge rating={item.rating} />
+          </div>
+
+          <section className="rounded-2xl border border-border bg-surface-alt/70 p-5">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-text-muted">
+              Overall Rating
+            </p>
+
+            <div className="mt-2 flex flex-wrap items-center gap-3">
+              <StarRating rating={item.rating} large />
+
+              <span className="font-display text-xl font-bold text-text">
+                {item.rating ? `${item.rating}/5` : "Not rated"}
+              </span>
+            </div>
+          </section>
+
+          <section className="space-y-2">
+            <h3 className="text-sm font-bold text-text">
+              Internship Details
+            </h3>
+
+            <div className="rounded-2xl border border-border p-4">
+              <p className="text-sm font-bold text-text">
+                {internship?.title || "Internship experience"}
+              </p>
+
+              <p className="mt-1 text-xs text-text-muted">
+                {internship?.category || company?.industry || "General"} ·{" "}
+                {formatStatus(item.employmentStatus)}
+              </p>
+
+              {company?.name && (
+                <p className="mt-2 text-xs text-text-muted">
+                  {company.name}
+                </p>
+              )}
+            </div>
+          </section>
+
+          {sections.length > 0 ? (
+            sections.map((section) => (
+              <section key={section.title} className="space-y-2">
+                <h3 className="text-sm font-bold text-text">
+                  {section.title}
+                </h3>
+
+                <div className="rounded-2xl border border-border bg-surface-alt/50 p-4 sm:p-5">
+                  <p className="whitespace-pre-wrap break-words text-sm leading-7 text-text-secondary">
+                    {section.content}
+                  </p>
+                </div>
+              </section>
+            ))
+          ) : (
+            <p className="text-sm text-text-muted">
+              No written feedback was provided.
+            </p>
+          )}
+        </div>
+
+        <footer className="flex shrink-0 justify-end border-t border-border px-5 py-4 sm:px-8">
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white transition hover:opacity-90"
+          >
+            Close Feedback
+          </button>
+        </footer>
+      </div>
+    </div>
   );
 }
 
@@ -180,7 +360,8 @@ function LoadingCard() {
   return (
     <div className="animate-pulse rounded-2xl border border-border bg-surface p-6">
       <div className="flex gap-3">
-        <div className="h-12 w-12 rounded-xl bg-surface-alt" />
+        <div className="h-12 w-12 rounded-full bg-surface-alt" />
+
         <div className="flex-1 space-y-2">
           <div className="h-4 w-1/2 rounded bg-surface-alt" />
           <div className="h-3 w-1/3 rounded bg-surface-alt" />
@@ -188,7 +369,7 @@ function LoadingCard() {
       </div>
 
       <div className="mt-6 space-y-3">
-        <div className="h-3 w-1/4 rounded bg-surface-alt" />
+        <div className="h-3 w-1/3 rounded bg-surface-alt" />
         <div className="h-3 w-full rounded bg-surface-alt" />
         <div className="h-3 w-5/6 rounded bg-surface-alt" />
       </div>
@@ -198,6 +379,8 @@ function LoadingCard() {
 
 export default function ExperiencesPage() {
   const [experiences, setExperiences] = useState([]);
+  const [selectedExperience, setSelectedExperience] = useState(null);
+
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
   const [minRating, setMinRating] = useState("");
@@ -274,6 +457,20 @@ export default function ExperiencesPage() {
     };
   }, [fetchExperiences]);
 
+  useEffect(() => {
+    function handleKeyDown(event) {
+      if (event.key === "Escape") {
+        setSelectedExperience(null);
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, []);
+
   function resetFilters() {
     setSearch("");
     setStatus("");
@@ -291,9 +488,10 @@ export default function ExperiencesPage() {
   return (
     <div className="min-h-full w-full bg-background font-ui text-text antialiased">
       <main className="mx-auto w-full max-w-[1600px] px-4 py-6 sm:px-6 lg:px-8">
-        <section className="mb-6">
+        <section className="mb-7">
           <div className="mb-2 flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-primary" />
+
             <span className="text-xs font-bold uppercase tracking-wider text-text-muted">
               Community Insights
             </span>
@@ -307,8 +505,8 @@ export default function ExperiencesPage() {
 
               <p className="mt-1 max-w-2xl text-sm leading-6 text-text-secondary">
                 Learn from students who have applied, interviewed, and
-                worked at different companies. Real experiences can help
-                you make more informed internship decisions.
+                worked at different companies. Read real experiences
+                before making internship decisions.
               </p>
             </div>
 
@@ -338,7 +536,7 @@ export default function ExperiencesPage() {
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <div className="xl:col-span-1">
+            <div>
               <label
                 htmlFor="experience-search"
                 className="mb-2 block text-xs font-semibold uppercase tracking-wide text-text-muted"
@@ -463,7 +661,8 @@ export default function ExperiencesPage() {
 
             {!loading && pagination && (
               <span className="text-xs text-text-muted">
-                Page {pagination.page} of {Math.max(1, pagination.totalPages)}
+                Page {pagination.page} of{" "}
+                {Math.max(1, pagination.totalPages)}
               </span>
             )}
           </div>
@@ -514,10 +713,11 @@ export default function ExperiencesPage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
-              {experiences.map((experience) => (
-                <ExperienceCard
-                  key={experience._id}
-                  experience={experience}
+              {experiences.map((item) => (
+                <FeedbackCard
+                  key={item._id}
+                  item={item}
+                  onRead={setSelectedExperience}
                 />
               ))}
             </div>
@@ -563,6 +763,11 @@ export default function ExperiencesPage() {
           </nav>
         )}
       </main>
+
+      <FeedbackDetailsModal
+        item={selectedExperience}
+        onClose={() => setSelectedExperience(null)}
+      />
     </div>
   );
 }

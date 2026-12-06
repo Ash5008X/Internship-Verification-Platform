@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import ProfileSection from "@/components/shared/ProfileSection";
 import FormField from "@/components/shared/FormField";
 import EmailVerification from "@/components/shared/EmailVerification";
@@ -93,7 +94,6 @@ function normalizeProfile(data) {
     };
 }
 
-// Recruiter avatar: exactly 80x80px like student profile.
 function Avatar({ name, imageUrl }) {
     const initials = (name || "Recruiter")
         .split(" ")
@@ -146,7 +146,6 @@ function StatusBadge({ status }) {
     );
 }
 
-// Compact button for recruiter avatar; company button retains its existing size.
 function UploadButton({
     inputRef,
     uploading,
@@ -209,6 +208,8 @@ function UploadButton({
 }
 
 export default function RecruiterProfilePage() {
+    const router = useRouter();
+
     const [profile, setProfile] = useState(EMPTY_PROFILE);
     const [originalProfile, setOriginalProfile] = useState(EMPTY_PROFILE);
 
@@ -221,6 +222,11 @@ export default function RecruiterProfilePage() {
 
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
+
+    const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+    const [deletePassword, setDeletePassword] = useState("");
+    const [deleteError, setDeleteError] = useState("");
+    const [deletingAccount, setDeletingAccount] = useState(false);
 
     const avatarInputRef = useRef(null);
     const logoInputRef = useRef(null);
@@ -261,6 +267,45 @@ export default function RecruiterProfilePage() {
         fetchProfile();
     }, [fetchProfile]);
 
+    async function handleDeleteAccount(event) {
+        event.preventDefault();
+
+        if (!deletePassword) {
+            setDeleteError("Enter your current password to continue.");
+            return;
+        }
+
+        setDeletingAccount(true);
+        setDeleteError("");
+
+        try {
+            const response = await fetch("/api/recruiter/account/delete", {
+                method: "DELETE",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({ password: deletePassword }),
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(
+                    result.message || "Unable to delete your account."
+                );
+            }
+
+            router.replace("/login?accountDeleted=true");
+            router.refresh();
+        } catch (err) {
+            setDeleteError(
+                err.message ||
+                "Unable to delete your account. Please try again."
+            );
+            setDeletingAccount(false);
+        }
+    }
+
     function updateRecruiter(key, value) {
         setProfile((previous) => ({
             ...previous,
@@ -300,7 +345,6 @@ export default function RecruiterProfilePage() {
         setSuccess("");
     }
 
-    // Recruiter profile picture upload.
     async function handleAvatarUpload(event) {
         const file = event.target.files?.[0];
 
@@ -372,7 +416,6 @@ export default function RecruiterProfilePage() {
         }
     }
 
-    // Company logo upload.
     async function handleLogoUpload(event) {
         const file = event.target.files?.[0];
 
@@ -447,7 +490,6 @@ export default function RecruiterProfilePage() {
         }
     }
 
-    // Update frontend state after successful OTP verification.
     function handleEmailVerified() {
         setProfile((previous) => ({
             ...previous,
@@ -587,7 +629,6 @@ export default function RecruiterProfilePage() {
         <div className="min-h-screen bg-background">
             <div className="mx-auto max-w-[1100px] space-y-7 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
 
-                {/* Page Header */}
                 <section>
                     <div className="mb-1 flex items-center gap-2">
                         <span className="h-2 w-2 rounded-full bg-primary" />
@@ -609,17 +650,31 @@ export default function RecruiterProfilePage() {
                         </div>
 
                         {!editing ? (
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    setEditing(true);
-                                    setSuccess("");
-                                    setError("");
-                                }}
-                                className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 font-ui text-xs font-bold text-white transition-opacity hover:opacity-90"
-                            >
-                                Edit Profile
-                            </button>
+                            <div className="flex flex-wrap items-center gap-2">
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setEditing(true);
+                                        setSuccess("");
+                                        setError("");
+                                    }}
+                                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 font-ui text-xs font-bold text-white transition-opacity hover:opacity-90"
+                                >
+                                    Edit Profile
+                                </button>
+
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setDeletePassword("");
+                                        setDeleteError("");
+                                        setShowDeleteDialog(true);
+                                    }}
+                                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-red-500/30 bg-red-500/5 px-5 py-2.5 font-ui text-xs font-bold text-red-600 transition-colors hover:bg-red-500/10"
+                                >
+                                    Delete Account
+                                </button>
+                            </div>
                         ) : (
                             <div className="flex gap-2">
                                 <button
@@ -644,7 +699,6 @@ export default function RecruiterProfilePage() {
                     </div>
                 </section>
 
-                {/* Error and Success Messages */}
                 {error && (
                     <div className="rounded-xl border border-red-500/20 bg-red-500/5 px-4 py-3 text-sm text-red-600">
                         {error}
@@ -659,7 +713,6 @@ export default function RecruiterProfilePage() {
 
                 <div className="space-y-7">
 
-                    {/* Company Identity */}
                     <ProfileSection
                         title="Company Identity"
                         description="Your organization's public identity on InternCheck."
@@ -719,14 +772,12 @@ export default function RecruiterProfilePage() {
                         </div>
                     </ProfileSection>
 
-                    {/* Recruiter Information */}
                     <ProfileSection
                         title="Recruiter Information"
                         description="Your personal details and professional contact information."
                     >
                         <div className="mb-5 flex items-center gap-4 border-b border-border pb-5">
 
-                            {/* Recruiter avatar and upload button */}
                             <div className="relative h-20 w-20 shrink-0">
                                 <Avatar
                                     name={profile.recruiter.name}
@@ -809,7 +860,6 @@ export default function RecruiterProfilePage() {
                         </p>
                     </ProfileSection>
 
-                    {/* Company Information */}
                     <ProfileSection
                         title="Company Information"
                         description="Information displayed to students viewing your internship listings."
@@ -897,7 +947,6 @@ export default function RecruiterProfilePage() {
                         </div>
                     </ProfileSection>
 
-                    {/* Company Headquarters */}
                     <ProfileSection
                         title="Company Headquarters"
                         description="The registered or primary location of your organization."
@@ -936,7 +985,6 @@ export default function RecruiterProfilePage() {
                         </div>
                     </ProfileSection>
 
-                    {/* Bottom Actions */}
                     {editing && (
                         <div className="flex justify-end gap-3 pb-6">
                             <button
@@ -959,6 +1007,125 @@ export default function RecruiterProfilePage() {
                         </div>
                     )}
                 </div>
+
+                {showDeleteDialog && (
+                    <div
+                        className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 px-4 py-6"
+                        role="presentation"
+                        onMouseDown={(event) => {
+                            if (
+                                event.target === event.currentTarget &&
+                                !deletingAccount
+                            ) {
+                                setShowDeleteDialog(false);
+                                setDeletePassword("");
+                                setDeleteError("");
+                            }
+                        }}
+                    >
+                        <section
+                            role="dialog"
+                            aria-modal="true"
+                            aria-labelledby="delete-account-title"
+                            className="w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-2xl"
+                        >
+                            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-red-500/10 text-red-600">
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    className="h-5 w-5"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="1.8"
+                                >
+                                    <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14M10 10v6m4-6v6"
+                                    />
+                                </svg>
+                            </div>
+
+                            <h2
+                                id="delete-account-title"
+                                className="mt-4 font-display text-xl font-bold text-text"
+                            >
+                                Delete recruiter account?
+                            </h2>
+
+                            <p className="mt-2 text-sm leading-6 text-text-secondary">
+                                This permanently deletes your recruiter account,
+                                company profile, company logo, and all internship
+                                listings belonging to the company. This action
+                                cannot be undone.
+                            </p>
+
+                            <p className="mt-2 text-sm leading-6 text-text-secondary">
+                                Student applications will be kept as historical
+                                records. Students will still be able to see the
+                                role and company details saved with each
+                                application.
+                            </p>
+
+                            <form
+                                onSubmit={handleDeleteAccount}
+                                className="mt-5 space-y-4"
+                            >
+                                <label className="block">
+                                    <span className="mb-2 block text-xs font-semibold text-text-secondary">
+                                        Confirm with your current password
+                                    </span>
+
+                                    <input
+                                        type="password"
+                                        autoComplete="current-password"
+                                        value={deletePassword}
+                                        onChange={(event) =>
+                                            setDeletePassword(event.target.value)
+                                        }
+                                        disabled={deletingAccount}
+                                        required
+                                        className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-text outline-none transition-colors placeholder:text-text-muted focus:border-primary disabled:opacity-60"
+                                        placeholder="Current password"
+                                    />
+                                </label>
+
+                                {deleteError && (
+                                    <p
+                                        role="alert"
+                                        className="rounded-lg border border-red-500/20 bg-red-500/5 px-3 py-2 text-xs font-medium text-red-600"
+                                    >
+                                        {deleteError}
+                                    </p>
+                                )}
+
+                                <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setShowDeleteDialog(false);
+                                            setDeletePassword("");
+                                            setDeleteError("");
+                                        }}
+                                        disabled={deletingAccount}
+                                        className="rounded-xl border border-border px-4 py-2.5 text-xs font-bold text-text-secondary hover:bg-surface-alt disabled:opacity-50"
+                                    >
+                                        Cancel
+                                    </button>
+
+                                    <button
+                                        type="submit"
+                                        disabled={deletingAccount || !deletePassword}
+                                        className="rounded-xl bg-red-600 px-4 py-2.5 text-xs font-bold text-white transition-opacity hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                                    >
+                                        {deletingAccount
+                                            ? "Deleting account..."
+                                            : "Permanently Delete"}
+                                    </button>
+                                </div>
+                            </form>
+                        </section>
+                    </div>
+                )}
             </div>
         </div>
     );

@@ -1,3 +1,4 @@
+
 import { enforceRateLimit, rateLimitResponse } from "@/lib/security/rateLimit";
 
 import { NextResponse } from "next/server";
@@ -12,7 +13,10 @@ export async function GET(request) {
             limit: 60,
             windowMs: 60000,
         });
-        if (!rate.allowed) return rateLimitResponse(NextResponse, rate.retryAfter);
+
+        if (!rate.allowed) {
+            return rateLimitResponse(NextResponse, rate.retryAfter);
+        }
 
         await connectDB();
 
@@ -46,7 +50,10 @@ export async function GET(request) {
 
             if (!allowedStatuses.includes(employmentStatus)) {
                 return NextResponse.json(
-                    { success: false, message: "Invalid employment status" },
+                    {
+                        success: false,
+                        message: "Invalid employment status",
+                    },
                     { status: 400 }
                 );
             }
@@ -57,7 +64,10 @@ export async function GET(request) {
         if (minRating > 0) {
             if (minRating > 5) {
                 return NextResponse.json(
-                    { success: false, message: "Invalid rating filter" },
+                    {
+                        success: false,
+                        message: "Invalid rating filter",
+                    },
                     { status: 400 }
                 );
             }
@@ -68,7 +78,9 @@ export async function GET(request) {
         if (search) {
             const matchingCompanies = await Company.find({
                 name: { $regex: search, $options: "i" },
-            }).select("_id").lean();
+            })
+                .select("_id")
+                .lean();
 
             filter.companyId = {
                 $in: matchingCompanies.map((company) => company._id),
@@ -94,7 +106,7 @@ export async function GET(request) {
                     select: "title category workMode",
                 })
                 .select(
-                    "companyId internshipId employmentStatus applicationExperience interviewExperience workExperience outcome rating feedback createdAt"
+                    "companyId internshipId employmentStatus experience improvements rating createdAt"
                 )
                 .sort(sortBy)
                 .skip((page - 1) * limit)
