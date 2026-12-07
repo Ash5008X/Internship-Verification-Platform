@@ -1,3 +1,4 @@
+
 import { enforceRateLimit, rateLimitResponse } from "@/lib/security/rateLimit";
 
 import { NextResponse } from "next/server";
@@ -113,6 +114,21 @@ export async function POST(request) {
             return NextResponse.json(
                 { success: false, message: error.message },
                 { status: error.status }
+            );
+        }
+
+        // Require verified email before allowing internship creation.
+        if (
+            !user.isEmailVerified ||
+            user.status !== "active"
+        ) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    message: "Please verify your email before creating an internship.",
+                    code: "EMAIL_VERIFICATION_REQUIRED",
+                },
+                { status: 403 }
             );
         }
 
@@ -438,7 +454,10 @@ export async function GET(request) {
             limit: 60,
             windowMs: 60000,
         });
-        if (!rate.allowed) return rateLimitResponse(NextResponse, rate.retryAfter);
+
+        if (!rate.allowed) {
+            return rateLimitResponse(NextResponse, rate.retryAfter);
+        }
 
         await connectDB();
 
@@ -463,7 +482,7 @@ export async function GET(request) {
             );
         }
 
-        // Support both the existing q parameter and ash's search parameter.
+        // Support both the existing q parameter and search parameter.
         const search =
             searchParams.get("search")?.trim() ||
             searchParams.get("q")?.trim() ||
@@ -870,7 +889,6 @@ export async function GET(request) {
         );
 
         // Retrieve latest assessments for the returned internships.
-
         const latestAssessments = internshipIds.length
             ? await RiskAssessment.aggregate([
                 {

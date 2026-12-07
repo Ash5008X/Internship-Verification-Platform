@@ -5,6 +5,7 @@ import mongoose from "mongoose";
 import { connectDB } from "@/config/db";
 import Internship from "@/models/Internship";
 import { requireRecruiter } from "@/lib/auth/requireRecruiter";
+import { requireVerifiedEmail } from "@/lib/auth/requireVerifiedEmail";
 import { getRecruiterCompany } from "@/lib/auth/getRecruiterCompany";
 import { assessInternship } from "@/lib/verification/verificationService";
 import { notifyUser } from "@/lib/notifications/notificationService";
@@ -28,6 +29,16 @@ export async function POST(request, { params }) {
             return NextResponse.json(
                 { success: false, message: error.message },
                 { status: error.status }
+            );
+        }
+
+        // Require verified email before submitting an internship.
+        const verification = requireVerifiedEmail(user);
+
+        if (!verification.authorized) {
+            return NextResponse.json(
+                verification.response,
+                { status: 403 }
             );
         }
 
@@ -109,6 +120,7 @@ export async function POST(request, { params }) {
         const assessmentResult = await assessInternship(internshipId, {
             assessedBy: user._id,
         });
+
         if (assessmentResult.assessment.decision === "approved") {
             await notifyUser({
                 recipientId: user._id,

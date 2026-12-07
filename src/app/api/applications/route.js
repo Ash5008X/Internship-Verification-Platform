@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 
 import { connectDB } from "@/config/db";
 import { getCurrentUser } from "@/lib/auth/session";
+import { requireVerifiedEmail } from "@/lib/auth/requireVerifiedEmail";
 
 import Application from "@/models/Application";
 import Internship from "@/models/Internship";
@@ -77,6 +78,16 @@ export async function POST(request) {
     if (user.role !== "student") {
       return NextResponse.json(
         { success: false, message: "Student access required." },
+        { status: 403 }
+      );
+    }
+
+    // Require verified email before applying.
+    const verification = requireVerifiedEmail(user);
+
+    if (!verification.authorized) {
+      return NextResponse.json(
+        verification.response,
         { status: 403 }
       );
     }
@@ -190,6 +201,7 @@ export async function POST(request) {
 
     const recruiterId = internship.createdBy;
     const eventKey = `application-submitted:${application._id}`;
+
     await notifyUser({
       recipientId: user._id,
       event: "application_submitted",
@@ -200,6 +212,7 @@ export async function POST(request) {
       entityId: application._id,
       dedupeKey: `${eventKey}:student`,
     });
+
     if (recruiterId) {
       await notifyUser({
         recipientId: recruiterId,

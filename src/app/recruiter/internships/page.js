@@ -332,6 +332,7 @@ export default function RecruiterInternshipsPage() {
     const [actionLoading, setActionLoading] = useState(false);
 
     const [error, setError] = useState("");
+    const [formError, setFormError] = useState("");
     const [successMessage, setSuccessMessage] = useState("");
 
     const fetchInternships = useCallback(async (signal) => {
@@ -427,20 +428,24 @@ export default function RecruiterInternshipsPage() {
         withdrawn: stats.withdrawn,
         expired: stats.expired,
     };
-
-    function handleFormChange(event) {
+        function handleFormChange(event) {
         const { name, value } = event.target;
 
         setFormData((previous) => ({
             ...previous,
             [name]: value,
         }));
+
+        if (formError) {
+            setFormError("");
+        }
     }
 
     function openCreateModal() {
         setEditingInternship(null);
         setFormData(INITIAL_FORM);
         setError("");
+        setFormError("");
         setSuccessMessage("");
         setShowPostModal(true);
     }
@@ -457,6 +462,7 @@ export default function RecruiterInternshipsPage() {
         setEditingInternship(internship);
         setFormData(getFormData(internship));
         setError("");
+        setFormError("");
         setSuccessMessage("");
         setShowPostModal(true);
     }
@@ -467,6 +473,7 @@ export default function RecruiterInternshipsPage() {
         setShowPostModal(false);
         setEditingInternship(null);
         setFormData(INITIAL_FORM);
+        setFormError("");
     }
 
     function buildPayload() {
@@ -619,14 +626,14 @@ export default function RecruiterInternshipsPage() {
     }
 
     async function saveInternship(shouldSubmit = false) {
-        setError("");
+        setFormError("");
         setSuccessMessage("");
 
         const payload = buildPayload();
         const validationError = validateForm(payload);
 
         if (validationError) {
-            setError(validationError);
+            setFormError(validationError);
             return;
         }
 
@@ -695,12 +702,13 @@ export default function RecruiterInternshipsPage() {
             setShowPostModal(false);
             setEditingInternship(null);
             setFormData(INITIAL_FORM);
+            setFormError("");
             setActiveFilter("");
             setSearchQuery("");
 
             await fetchInternships();
         } catch (err) {
-            setError(err.message || "Unable to save internship.");
+            setFormError(err.message || "Unable to save internship.");
         } finally {
             setSaving(false);
         }
@@ -813,8 +821,7 @@ export default function RecruiterInternshipsPage() {
             ),
         },
     ];
-
-    return (
+        return (
         <main className="mx-auto min-h-screen w-full max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8">
             <div className="space-y-7">
 
@@ -1274,8 +1281,7 @@ export default function RecruiterInternshipsPage() {
                     </div>
                 </div>
             )}
-
-            {/* Create / Edit modal */}
+                        {/* Create / Edit modal */}
             {showPostModal && (
                 <div
                     className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6"
@@ -1335,6 +1341,47 @@ export default function RecruiterInternshipsPage() {
                             className="relative flex max-h-[calc(94vh-90px)] flex-col"
                         >
                             <div className="flex-1 space-y-7 overflow-y-auto px-5 py-6 sm:px-8">
+
+                                {/* Form error */}
+                                {formError && (
+                                    <div
+                                        role="alert"
+                                        className="flex items-start gap-3 rounded-xl border border-red-500/25 bg-red-500/10 px-4 py-3"
+                                    >
+                                        <svg
+                                            className="mt-0.5 h-4 w-4 shrink-0 text-red-500"
+                                            fill="none"
+                                            viewBox="0 0 24 24"
+                                            stroke="currentColor"
+                                            strokeWidth={2}
+                                        >
+                                            <path
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                                d="M12 9v4m0 4h.01M10.3 3.9 2.6 17.2A2 2 0 0 0 4.3 20h15.4a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0Z"
+                                            />
+                                        </svg>
+
+                                        <div className="min-w-0 flex-1">
+                                            <p className="font-ui text-xs font-bold text-red-600">
+                                                Unable to save internship
+                                            </p>
+
+                                            <p className="mt-1 font-ui text-xs leading-5 text-red-600">
+                                                {formError}
+                                            </p>
+                                        </div>
+
+                                        <button
+                                            type="button"
+                                            onClick={() => setFormError("")}
+                                            className="shrink-0 font-ui text-xs font-bold text-red-600 hover:opacity-70"
+                                        >
+                                            Dismiss
+                                        </button>
+                                    </div>
+                                )}
+
                                 {editingInternship?.status === "pending" &&
                                     editingInternship?.riskAssessment?.decision === "needs_review" && (
                                         <div className="rounded-xl border border-amber-500/25 bg-amber-500/5 p-4">
