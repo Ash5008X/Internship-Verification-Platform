@@ -1,3 +1,4 @@
+
 import { splitIntoSentences } from "../utils/textNormalizer.js";
 import { isNegatedContext } from "./negationDetector.js";
 
@@ -78,7 +79,10 @@ function analyzeCategory(sentences, patterns) {
 }
 
 export function analyzePaymentContext(text = "") {
-    const sentences = splitIntoSentences(text);
+    // Treat line breaks as formatting rather than sentence boundaries.
+    // This preserves negation across wrapped payment lists.
+    const normalizedText = String(text).replace(/\s*\n+\s*/g, " ");
+    const sentences = splitIntoSentences(normalizedText);
 
     const applicationFee = analyzeCategory(
         sentences,

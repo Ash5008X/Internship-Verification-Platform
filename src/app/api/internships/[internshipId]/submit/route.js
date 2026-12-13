@@ -32,7 +32,6 @@ export async function POST(request, { params }) {
             );
         }
 
-        // Require verified email before submitting an internship.
         const verification = requireVerifiedEmail(user);
 
         if (!verification.authorized) {
@@ -46,7 +45,10 @@ export async function POST(request, { params }) {
 
         if (!company) {
             return NextResponse.json(
-                { success: false, message: "No company is associated with this recruiter." },
+                {
+                    success: false,
+                    message: "No company is associated with this recruiter."
+                },
                 { status: 404 }
             );
         }
@@ -121,7 +123,9 @@ export async function POST(request, { params }) {
             assessedBy: user._id,
         });
 
-        if (assessmentResult.assessment.decision === "approved") {
+        const assessment = assessmentResult.assessment;
+
+        if (assessment.decision === "approved") {
             await notifyUser({
                 recipientId: user._id,
                 event: "internship_approved",
@@ -130,9 +134,9 @@ export async function POST(request, { params }) {
                 message: `Your internship "${internship.title}" has passed automated verification and is now published.`,
                 entityType: "internship",
                 entityId: internship._id,
-                dedupeKey: `internship-approved:${assessmentResult.assessment._id}`,
+                dedupeKey: `internship-approved:${assessment.id}`,
             });
-        } else if (assessmentResult.assessment.decision === "rejected") {
+        } else if (assessment.decision === "rejected") {
             await notifyUser({
                 recipientId: user._id,
                 event: "internship_rejected",
@@ -141,16 +145,16 @@ export async function POST(request, { params }) {
                 message: `Your internship "${internship.title}" was rejected by automated risk assessment. Review the assessment details in your recruiter dashboard.`,
                 entityType: "internship",
                 entityId: internship._id,
-                dedupeKey: `internship-rejected:${assessmentResult.assessment._id}`,
+                dedupeKey: `internship-rejected:${assessment.id}`,
             });
         }
 
         const updatedInternship = await Internship.findById(internshipId);
 
         const decisionMessage =
-            assessmentResult.assessment.decision === "approved"
+            assessment.decision === "approved"
                 ? "Internship verified and published successfully."
-                : assessmentResult.assessment.decision === "rejected"
+                : assessment.decision === "rejected"
                     ? "Internship was rejected by automated risk assessment."
                     : "Internship assessment completed. The listing remains pending review.";
 
@@ -160,7 +164,7 @@ export async function POST(request, { params }) {
                 message: decisionMessage,
                 data: {
                     internship: updatedInternship,
-                    assessment: assessmentResult.assessment,
+                    assessment,
                 },
             },
             { status: 200 }

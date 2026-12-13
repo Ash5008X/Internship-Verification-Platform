@@ -19,6 +19,7 @@ export async function POST(request, { params }) {
         }
 
         const { user, error } = await requireRecruiter();
+
         if (error) {
             return NextResponse.json(
                 { success: false, message: error.message },
@@ -29,6 +30,7 @@ export async function POST(request, { params }) {
         await connectDB();
 
         const company = await getRecruiterCompany(user._id);
+
         if (!company) {
             return NextResponse.json(
                 { success: false, message: "Internship not found." },
@@ -40,7 +42,7 @@ export async function POST(request, { params }) {
             _id: internshipId,
             companyId: company._id,
             createdBy: user._id,
-        }).select("_id");
+        }).select("_id status");
 
         if (!internship) {
             return NextResponse.json(
@@ -49,7 +51,20 @@ export async function POST(request, { params }) {
             );
         }
 
+        // Prevent reassessment of active, rejected, withdrawn,
+        // expired, or draft internships.
+        if (internship.status !== "pending") {
+            return NextResponse.json(
+                {
+                    success: false,
+                    message: "Only pending internships can be reassessed.",
+                },
+                { status: 409 }
+            );
+        }
+
         let body = {};
+
         try {
             body = await request.json();
         } catch {
@@ -63,26 +78,37 @@ export async function POST(request, { params }) {
             );
         }
 
-        const allowedSignals = [
-            "applicationFeeRequired",
-            "upfrontPaymentRequired",
-            "requiresManualReview",
-        ];
+        // Only allow a conservative manual-review signal.
+        // Payment-related fraud evidence must be detected by the engine.
+        const allowedSignals = ["requiresManualReview"];
 
-        for (const key of allowedSignals) {
-            if (Object.hasOwn(body, key) && typeof body[key] !== "boolean") {
+        for (const key of Object.keys(body)) {
+            if (!allowedSignals.includes(key)) {
                 return NextResponse.json(
-                    { success: false, message: `Invalid assessment signal: ${key}.` },
+                    {
+                        success: false,
+                        message: `Unsupported assessment signal: ${key}.`,
+                    },
+                    { status: 400 }
+                );
+            }
+
+            if (typeof body[key] !== "boolean") {
+                return NextResponse.json(
+                    {
+                        success: false,
+                        message: `Invalid assessment signal: ${key}.`,
+                    },
                     { status: 400 }
                 );
             }
         }
 
-        const signals = Object.fromEntries(
-            allowedSignals
-                .filter((key) => Object.hasOwn(body, key))
-                .map((key) => [key, body[key]])
-        );
+        const signals = {
+            ...(Object.hasOwn(body, "requiresManualReview")
+                ? { requiresManualReview: body.requiresManualReview }
+                : {}),
+        };
 
         const result = await assessInternship(internshipId, {
             signals,
@@ -103,7 +129,10 @@ export async function POST(request, { params }) {
             error.message === "Associated company not found." ? 404 : 500;
 
         return NextResponse.json(
-            { success: false, message: error.message || "Assessment failed." },
+            {
+                success: false,
+                message: error.message || "Assessment failed.",
+            },
             { status }
         );
     }
