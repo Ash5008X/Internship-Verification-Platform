@@ -1,3 +1,4 @@
+
 import mongoose from "mongoose";
 import { connectDB } from "../../config/db.js";
 import Internship from "../../models/Internship.js";
@@ -5,36 +6,51 @@ import Company from "../../models/Company.js";
 import VerificationRecord from "../../models/VerificationRecord.js";
 import RiskAssessment from "../../models/RiskAssessment.js";
 import { runCompanyChecks } from "./companyChecks.js";
-import { calculateRisk } from "./riskEngine.js";
+import { assessRisk } from "../intelligence/engine/assessmentEngine.js";
 import { sendPendingReviewAlerts } from "./sendPendingReviewAlerts.js";
 
-export async function assessInternship(internshipId, { assessedBy = null, signals = {} } = {}) {
-    if (typeof internshipId !== "string" || !/^[a-fA-F0-9]{24}$/.test(internshipId.trim())) {
+export async function assessInternship(
+    internshipId,
+    { assessedBy = null, signals = {} } = {}
+) {
+    if (
+        typeof internshipId !== "string" ||
+        !/^[a-fA-F0-9]{24}$/.test(internshipId.trim())
+    ) {
         throw new Error("Invalid internship ID.");
     }
 
     await connectDB();
-    const internship = await Internship.findById(internshipId);
-    if (!internship) throw new Error("Internship not found.");
+
+    const internship = await Internship.findById(internshipId.trim());
+
+    if (!internship) {
+        throw new Error("Internship not found.");
+    }
 
     const company = await Company.findById(internship.companyId);
-    if (!company) throw new Error("Associated company not found.");
+
+    if (!company) {
+        throw new Error("Associated company not found.");
+    }
 
     const companyChecks = await runCompanyChecks(company);
+
     const requiresManualReview =
         companyChecks.some((check) => check.status === "failed") ||
         signals.requiresManualReview === true;
 
-    const description = internship.description || "";
-    const derivedSignals = {
-        applicationFeeRequired: /\b(application|registration|processing|training) fee\b/i.test(description),
-        upfrontPaymentRequired: /\b(upfront payment|security deposit|pay to apply)\b/i.test(description),
-        ...signals,
-        requiresManualReview,
-    };
+    const riskResult = assessRisk({
+        internship,
+        company,
+        companyChecks,
+        signals: {
+            requiresManualReview,
+        },
+    });
 
-    const riskResult = calculateRisk({ internship, company, signals: derivedSignals });
     const session = await mongoose.startSession();
+
     let verificationRecords = [];
     let riskAssessment;
 
@@ -60,38 +76,59 @@ export async function assessInternship(internshipId, { assessedBy = null, signal
                 sourceId: record._id,
             }));
 
-            [riskAssessment] = await RiskAssessment.create([{
-                internshipId: internship._id,
-                companyId: company._id,
-                score: riskResult.score,
-                severity: riskResult.severity,
-                decision: riskResult.decision,
-                triggeredRules: riskResult.triggeredRules,
-                reasons: riskResult.reasons,
-                evidenceRefs,
-                status: riskResult.status,
-                ruleSetVersion: riskResult.ruleSetVersion,
-                assessedBy,
-                assessedAt: new Date(),
-            }], { session });
+            [riskAssessment] = await RiskAssessment.create(
+                [
+                    {
+                        internshipId: internship._id,
+                        companyId: company._id,
+                        score: riskResult.score,
+                        severity: riskResult.severity,
+                        decision: riskResult.decision,
+                        triggeredRules: riskResult.triggeredRules,
+                        reasons: riskResult.reasons,
+                        evidenceRefs,
+                        status: riskResult.status,
+                        ruleSetVersion: riskResult.ruleSetVersion,
+                        assessedBy,
+                        assessedAt: new Date(),
+                    },
+                ],
+                { session }
+            );
 
             await RiskAssessment.updateMany(
                 {
                     internshipId: internship._id,
                     _id: { $ne: riskAssessment._id },
-                    status: { $in: ["pending", "completed", "needs_review"] },
+                    status: {
+                        $in: ["pending", "completed", "needs_review"],
+                    },
                 },
-                { $set: { status: "superseded" } },
+                {
+                    $set: {
+                        status: "superseded",
+                    },
+                },
                 { session }
             );
 
             const nextInternshipStatus =
-                riskResult.decision === "approved" ? "active" :
-                riskResult.decision === "rejected" ? "rejected" : "pending";
+                riskResult.decision === "approved"
+                    ? "active"
+                    : riskResult.decision === "rejected"
+                        ? "rejected"
+                        : "pending";
 
             await Internship.updateOne(
-                { _id: internship._id, status: "pending" },
-                { $set: { status: nextInternshipStatus } },
+                {
+                    _id: internship._id,
+                    status: "pending",
+                },
+                {
+                    $set: {
+                        status: nextInternshipStatus,
+                    },
+                },
                 { session }
             );
         });
@@ -99,10 +136,17 @@ export async function assessInternship(internshipId, { assessedBy = null, signal
         await session.endSession();
     }
 
-    // Alert delivery occurs after commit: SMTP failure must not undo an assessment.
     if (riskAssessment.decision === "needs_review") {
-        await sendPendingReviewAlerts({ internship, assessment: riskAssessment, verificationChecks: companyChecks })
-            .catch((error) => console.error("Unable to send pending-review alerts:", error));
+        await sendPendingReviewAlerts({
+            internship,
+            assessment: riskAssessment,
+            verificationChecks: companyChecks,
+        }).catch((error) => {
+            console.error(
+                "Unable to send pending-review alerts:",
+                error
+            );
+        });
     }
 
     return {
