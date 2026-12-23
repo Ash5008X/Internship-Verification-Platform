@@ -1,7 +1,7 @@
 import { publicPageMetadata } from "@/lib/seo";
 
 export const metadata = publicPageMetadata(
-  "Recruiter Guide | InternCheck",
+  "Recruiter Guide | Trustern",
   "Learn how recruiters can submit clear, accurate internship opportunities and provide students with transparent listing information.",
   "/recruiter-guide"
 );
@@ -41,7 +41,7 @@ const sections = [
     "id": "section-5",
     "title": "Listing Review",
     "content": [
-      "Listings may be checked, flagged, restricted or removed under InternCheck's verification and platform policies."
+      "Listings may be checked, flagged, restricted or removed under Trustern's verification and platform policies."
     ]
   }
 ];
@@ -54,7 +54,7 @@ export default function Page() {
       description={"Guidance for recruiters publishing accurate and transparent internship opportunities."}
       updated={"INDIA COMPLIANCE BASELINE \u00b7 REVIEW BEFORE PRODUCTION"}
       sections={sections}
-      notice="InternCheck is currently a founder-led project and is not represented as an incorporated company. Operator identity, statutory contact details and production practices must be confirmed before launch."
+      notice="Trustern is currently a founder-led project and is not represented as an incorporated company. Operator identity, statutory contact details and production practices must be confirmed before launch."
     >
       
     </PublicPage>

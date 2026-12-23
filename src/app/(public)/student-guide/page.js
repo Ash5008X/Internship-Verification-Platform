@@ -1,8 +1,8 @@
 import { publicPageMetadata } from "@/lib/seo";
 
 export const metadata = publicPageMetadata(
-  "Student Guide | InternCheck",
-  "Learn how to evaluate internship opportunities, understand verification and risk indicators, and use InternCheck more safely.",
+  "Student Guide | Trustern",
+  "Learn how to evaluate internship opportunities, understand verification and risk indicators, and use Trustern more safely.",
   "/student-guide"
 );
 
@@ -51,10 +51,10 @@ export default function Page() {
     <PublicPage
       eyebrow={"STUDENT RESOURCES"}
       title={"Student Guide"}
-      description={"Practical guidance for evaluating internship opportunities and using InternCheck safely."}
+      description={"Practical guidance for evaluating internship opportunities and using Trustern safely."}
       updated={"INDIA COMPLIANCE BASELINE \u00b7 REVIEW BEFORE PRODUCTION"}
       sections={sections}
-      notice="InternCheck is currently a founder-led project and is not represented as an incorporated company. Operator identity, statutory contact details and production practices must be confirmed before launch."
+      notice="Trustern is currently a founder-led project and is not represented as an incorporated company. Operator identity, statutory contact details and production practices must be confirmed before launch."
     >
       
     </PublicPage>

@@ -1,8 +1,8 @@
 import { publicPageMetadata } from "@/lib/seo";
 
 export const metadata = publicPageMetadata(
-  "InternCheck FAQs | Internship Verification & Safety",
-  "Find answers about internship verification, recruiter listings, suspicious fees, account deletion and using InternCheck safely.",
+  "Trustern FAQs | Internship Verification & Safety",
+  "Find answers about internship verification, recruiter listings, suspicious fees, account deletion and using Trustern safely.",
   "/faq"
 );
 
@@ -18,7 +18,7 @@ const sections = [
   },
   {
     "id": "section-2",
-    "title": "Does InternCheck guarantee an internship?",
+    "title": "Does Trustern guarantee an internship?",
     "content": [
       "No. Recruiters make their own interview and selection decisions."
     ]
@@ -61,7 +61,7 @@ export default function Page() {
       description={"Answers to common questions about internship discovery, verification and platform use."}
       updated={"INDIA COMPLIANCE BASELINE \u00b7 REVIEW BEFORE PRODUCTION"}
       sections={sections}
-      notice="InternCheck is currently a founder-led project and is not represented as an incorporated company. Operator identity, statutory contact details and production practices must be confirmed before launch."
+      notice="Trustern is currently a founder-led project and is not represented as an incorporated company. Operator identity, statutory contact details and production practices must be confirmed before launch."
     >
       
     </PublicPage>

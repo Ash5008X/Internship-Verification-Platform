@@ -37,7 +37,7 @@ function createInternshipSnapshot(internship, company) {
         applicationMethod: internship.applicationMethod || "external",
         applicationUrl: internship.applicationUrl || null,
         companyId: {
-            name: company?.name || "Company no longer on InternCheck",
+            name: company?.name || "Company no longer on Trustern",
             logoUrl: company?.logoUrl || null,
             website: company?.website || null,
         },

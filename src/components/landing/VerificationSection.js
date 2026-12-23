@@ -76,7 +76,7 @@ export default function VerificationSection() {
           </h2>
 
           <p className="font-ui text-base text-text-secondary leading-relaxed">
-            InternCheck checks multiple signals instead of pretending one green badge can magically reveal the truth about a company.
+            Trustern checks multiple signals instead of pretending one green badge can magically reveal the truth about a company.
           </p>
 
           <div className="pt-2 space-y-3 font-ui text-xs sm:text-sm text-text-muted">

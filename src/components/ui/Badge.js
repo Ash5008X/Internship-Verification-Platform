@@ -1,5 +1,5 @@
 /**
- * Badge component for InternCheck status chips and tags.
+ * Badge component for Trustern status chips and tags.
  */
 export default function Badge({
   children,

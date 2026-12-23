@@ -1,5 +1,5 @@
 /**
- * Button component using InternCheck design tokens.
+ * Button component using Trustern design tokens.
  */
 export default function Button({
   children,

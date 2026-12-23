@@ -42,9 +42,9 @@ const ibmPlexMono = IBM_Plex_Mono({
 export const metadata = {
   metadataBase,
   alternates: { canonical: "/" },
-  title: "InternCheck — Student Internship Discovery & Verification",
+  title: "Trustern — Internships You Can Trust",
   description:
-    "Discover. Verify. Match. Apply. Track. Verified internships for students.",
+    "Discover internships, assess credibility, and identify potential risks with intelligent verification. Find opportunities you can approach with confidence.",
 };
 
 export default function RootLayout({ children }) {

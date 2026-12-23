@@ -229,7 +229,7 @@ export default function LoginForm({ onToggle }) {
 
                 <div className="auth-toggle-link">
                     <p>
-                        New to InternCheck?{" "}
+                        New to Trustern?{" "}
                         <button
                             className="auth-toggle-btn"
                             type="button"
@@ -241,7 +241,7 @@ export default function LoginForm({ onToggle }) {
                 </div>
 
                 <p className="auth-legal-note">
-                    By continuing, you agree to use InternCheck responsibly.
+                    By continuing, you agree to use Trustern responsibly.
                 </p>
             </div>
         </div>

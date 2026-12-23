@@ -48,7 +48,7 @@ export default function FinalCTA() {
     <section className="relative py-24 sm:py-32 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto z-10 text-center select-none">
       <div className="max-w-3xl mx-auto space-y-6">
         <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl text-text leading-[1.15] tracking-tight">
-          Your next internship deserves better information.
+          Find internships. Verify the opportunity. Move forward with confidence.
         </h2>
 
         {/* Dynamic Typing Animation: DISCOVER | VERIFY | MATCH | APPLY | TRACK */}
@@ -69,7 +69,7 @@ export default function FinalCTA() {
             href="/register"
             className="inline-flex items-center justify-center font-ui text-base font-bold px-8 py-4 rounded-xl bg-primary text-white hover:bg-primary-hover active:scale-[0.98] transition-all shadow-lg group"
           >
-            <span>Get Started with InternCheck</span>
+            <span>Get Started with Trustern</span>
             <span className="ml-2 group-hover:translate-x-1 transition-transform">
               &rarr;
             </span>

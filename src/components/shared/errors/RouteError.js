@@ -4,7 +4,7 @@ import { useEffect } from "react";
 
 export default function RouteError({ error, reset, title = "Something went wrong", description = "We couldn't load this page right now. Please try again." }) {
   useEffect(() => {
-    if (error) console.error("InternCheck route error:", error);
+    if (error) console.error("Trustern route error:", error);
   }, [error]);
 
   return (
@@ -15,7 +15,7 @@ export default function RouteError({ error, reset, title = "Something went wrong
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4m0 4h.01M10.3 3.9 2.7 17.2A2 2 0 0 0 4.4 20h15.2a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0Z" />
           </svg>
         </div>
-        <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.2em] text-primary">InternCheck · Error</p>
+        <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.2em] text-primary">Trustern · Error</p>
         <h1 className="font-display text-2xl font-bold text-text sm:text-3xl">{title}</h1>
         <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-text-muted">{description}</p>
         <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">

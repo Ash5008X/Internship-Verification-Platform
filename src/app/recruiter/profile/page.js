@@ -715,7 +715,7 @@ export default function RecruiterProfilePage() {
 
                     <ProfileSection
                         title="Company Identity"
-                        description="Your organization's public identity on InternCheck."
+                        description="Your organization's public identity on Trustern."
                     >
                         <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
 

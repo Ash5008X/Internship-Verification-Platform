@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 /**
  * Problem section: High-contrast darker backdrop showing the internship search dilemma
- * and the 5-step InternCheck product lifecycle activating sequentially on scroll.
+ * and the 5-step Trustern product lifecycle activating sequentially on scroll.
  */
 export default function ProblemSection() {
   const sectionRef = useRef(null);

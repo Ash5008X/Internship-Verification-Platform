@@ -12,9 +12,9 @@ import FinalCTA from "@/components/landing/FinalCTA";
 import Footer from "@/components/landing/Footer";
 
 export const metadata = {
-  title: "InternCheck — Discover, Verify & Apply for Legitimate Internships",
+  title: "Trustern — Internships You Can Trust",
   description:
-    "Discover verified internships, inspect risk signals, compare your CV skills, and apply with confidence.",
+    "Discover internship opportunities, evaluate recruiter credibility, identify risk signals with AI-powered screening, and apply with confidence.",
 };
 
 export default function LandingPage() {

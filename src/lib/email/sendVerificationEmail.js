@@ -34,24 +34,24 @@ export async function sendVerificationEmail(email, otp, name) {
 
     const result = await transporter.sendMail({
         from: {
-            name: "InternCheck",
+            name: "Trustern",
             address: sender,
         },
         to: email,
-        subject: "Verify your InternCheck email address",
+        subject: "Verify your Trustern email address",
         text: `Hello ${name},
 
-Your InternCheck verification code is ${otp}.
+Your Trustern verification code is ${otp}.
 
 This code expires in 5 minutes.
 
 If you did not request this code, ignore this email.
 
-InternCheck Team`,
+Trustern Team`,
         html: `
             <div style="font-family:Arial;padding:30px;background:#f7f3f5;color:#30252a">
                 <div style="max-width:480px;margin:auto;padding:30px;background:white;border-radius:14px">
-                    <h2 style="color:#812044">InternCheck</h2>
+                    <h2 style="color:#812044">Trustern</h2>
                     <h2>Verify your email address</h2>
                     <p>Hello ${safeName},</p>
                     <p>Use the following OTP to verify your account:</p>
@@ -64,7 +64,7 @@ InternCheck Team`,
                     </p>
                     <hr />
                     <p style="color:#999;font-size:12px">
-                        InternCheck · Verified Internships
+                        Trustern · Internships you can trust
                     </p>
                 </div>
             </div>

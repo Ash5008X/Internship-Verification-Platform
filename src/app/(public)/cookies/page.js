@@ -1,8 +1,8 @@
 import { publicPageMetadata } from "@/lib/seo";
 
 export const metadata = publicPageMetadata(
-  "Cookie Policy | InternCheck",
-  "Read how InternCheck uses cookies, browser storage and similar technologies, and understand the choices available to visitors.",
+  "Cookie Policy | Trustern",
+  "Read how Trustern uses cookies, browser storage and similar technologies, and understand the choices available to visitors.",
   "/cookies"
 );
 
@@ -27,7 +27,7 @@ const sections = [
     "id": "section-3",
     "title": "Preferences and Analytics",
     "content": [
-      "Preference storage and analytics should only be enabled where actually implemented, with appropriate notices and consent where required. InternCheck does not claim to use a particular analytics provider unless configured."
+      "Preference storage and analytics should only be enabled where actually implemented, with appropriate notices and consent where required. Trustern does not claim to use a particular analytics provider unless configured."
     ]
   },
   {
@@ -58,10 +58,10 @@ export default function Page() {
     <PublicPage
       eyebrow={"LEGAL / 003"}
       title={"Cookie Policy"}
-      description={"Information about cookies, browser storage and similar technologies used by InternCheck."}
+      description={"Information about cookies, browser storage and similar technologies used by Trustern."}
       updated={"INDIA COMPLIANCE BASELINE \u00b7 REVIEW BEFORE PRODUCTION"}
       sections={sections}
-      notice="InternCheck is currently a founder-led project and is not represented as an incorporated company. Operator identity, statutory contact details and production practices must be confirmed before launch."
+      notice="Trustern is currently a founder-led project and is not represented as an incorporated company. Operator identity, statutory contact details and production practices must be confirmed before launch."
     >
       
     </PublicPage>

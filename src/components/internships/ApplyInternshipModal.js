@@ -324,7 +324,7 @@ export default function ApplyInternshipModal({
                                 />
 
                                 <span className="font-ui text-xs text-text-secondary leading-5">
-                                    I understand that this internship uses an external application website. I confirm that I have submitted my application there and want to record it on InternCheck.
+                                    I understand that this internship uses an external application website. I confirm that I have submitted my application there and want to record it on Trustern.
                                 </span>
                             </label>
                         )}

@@ -52,7 +52,7 @@ export default function Navbar() {
             </svg>
           </div>
           <span className="font-ui font-extrabold text-base tracking-tight text-text">
-            Intern<span className="text-primary">Check</span>
+            Trust<span className="text-primary">ern</span>
           </span>
         </Link>
 

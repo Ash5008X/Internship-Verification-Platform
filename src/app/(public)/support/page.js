@@ -1,8 +1,8 @@
 import { publicPageMetadata } from "@/lib/seo";
 
 export const metadata = publicPageMetadata(
-  "Technical Support | InternCheck",
-  "Get help with your InternCheck account, applications, verification concerns, privacy requests or technical problems.",
+  "Technical Support | Trustern",
+  "Get help with your Trustern account, applications, verification concerns, privacy requests or technical problems.",
   "/support"
 );
 
@@ -63,7 +63,7 @@ export default function Page() {
       description={"Get help with your account, internship applications, verification concerns, privacy requests or technical problems."}
       updated={"INDIA COMPLIANCE BASELINE \u00b7 REVIEW BEFORE PRODUCTION"}
       sections={sections}
-      notice="InternCheck is currently a founder-led project and is not represented as an incorporated company. Operator identity, statutory contact details and production practices must be confirmed before launch."
+      notice="Trustern is currently a founder-led project and is not represented as an incorporated company. Operator identity, statutory contact details and production practices must be confirmed before launch."
     >
       <div className="mb-8"><PublicForm kind="support" /></div>
     </PublicPage>

@@ -43,11 +43,11 @@ export async function sendPublicFormEmail({ kind, name, email, category, subject
     const text = fields.map(([key, value]) => `${key}: ${value || "Not provided"}`).join("\n\n");
 
     return transporter.sendMail({
-        from: { name: "InternCheck Website", address: sender },
+        from: { name: "Trustern Website", address: sender },
         to: sender,
         replyTo: { name, address: email },
-        subject: `[InternCheck ${label}] ${subject}`,
+        subject: `[Trustern ${label}] ${subject}`,
         text,
-        html: `<div style="font-family:Arial,sans-serif;max-width:680px;margin:auto;color:#30252a"><h2 style="color:#812044">InternCheck · ${escapeHtml(label)}</h2><p>A new submission was received through the public website.</p><table style="width:100%;border-collapse:collapse">${safeFields}</table></div>`,
+        html: `<div style="font-family:Arial,sans-serif;max-width:680px;margin:auto;color:#30252a"><h2 style="color:#812044">Trustern · ${escapeHtml(label)}</h2><p>A new submission was received through the public website.</p><table style="width:100%;border-collapse:collapse">${safeFields}</table></div>`,
     });
 }

@@ -7,7 +7,7 @@ const footerSections = [
         links: [
             { label: "How It Works", href: "/how-it-works" },
             { label: "Verification Protocol", href: "/verification" },
-            { label: "About InternCheck", href: "/about" },
+            { label: "About Trustern", href: "/about" },
             { label: "FAQs", href: "/faq" },
         ],
     },
@@ -107,7 +107,7 @@ export default function Footer() {
                 <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-border pt-6 text-center sm:flex-row sm:text-left">
 
                     <p className="font-ui text-xs text-text-muted">
-                        © {new Date().getFullYear()} InternCheck.
+                        © {new Date().getFullYear()} Trustern.
                         All rights reserved.
                     </p>
 

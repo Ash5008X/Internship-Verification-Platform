@@ -93,7 +93,7 @@ export default function VerificationSummary({
       </div>
 
       <div className="mt-3 pt-2.5 border-t border-border/60 flex items-center justify-between text-[11px] text-text-muted">
-        <span className="font-ui">Verified by InternCheck Automated Engine</span>
+        <span className="font-ui">Verified by Trustern AI Screening</span>
         <span className="font-mono text-[10px]">SHA-256 Validated</span>
       </div>
     </div>

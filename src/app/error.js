@@ -7,8 +7,8 @@ export default function Error({ error, reset }) {
     <RouteError
       error={error}
       reset={reset}
-      title="InternCheck couldn't load"
-      description="An unexpected application error occurred. Try again, or reload InternCheck."
+      title="Trustern couldn't load"
+      description="An unexpected application error occurred. Try again, or reload Trustern."
     />
   );
 }

@@ -237,7 +237,7 @@ function ApplicationCard({
                         <p className="mt-2 text-sm text-text">
                             {application.applicationMethod === "external"
                                 ? "External application"
-                                : "InternCheck application"}
+                                : "Trustern application"}
                         </p>
                     </div>
                 </div>

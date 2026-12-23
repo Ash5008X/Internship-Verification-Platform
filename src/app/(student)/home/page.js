@@ -402,7 +402,7 @@ export default function StudentDashboardPage() {
       );
 
       const confirmed = window.confirm(
-        "After submitting your application on the company website, select OK to record it in InternCheck."
+        "After submitting your application on the company website, select OK to record it in Trustern."
       );
 
       if (!confirmed) return;

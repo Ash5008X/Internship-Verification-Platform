@@ -1,8 +1,8 @@
 import { publicPageMetadata } from "@/lib/seo";
 
 export const metadata = publicPageMetadata(
-  "Feedback Policy | InternCheck",
-  "Learn how InternCheck handles student experiences, feedback quality, moderation and reports about internship listings.",
+  "Feedback Policy | Trustern",
+  "Learn how Trustern handles student experiences, feedback quality, moderation and reports about internship listings.",
   "/feedback-policy"
 );
 
@@ -34,7 +34,7 @@ const sections = [
     "id": "section-4",
     "title": "Moderation",
     "content": [
-      "InternCheck may review, shorten, restrict or remove content that violates platform rules or applicable law."
+      "Trustern may review, shorten, restrict or remove content that violates platform rules or applicable law."
     ]
   },
   {
@@ -51,10 +51,10 @@ export default function Page() {
     <PublicPage
       eyebrow={"POLICY"}
       title={"Feedback Policy"}
-      description={"How InternCheck approaches student experiences, feedback quality and moderation."}
+      description={"How Trustern approaches student experiences, feedback quality and moderation."}
       updated={"INDIA COMPLIANCE BASELINE \u00b7 REVIEW BEFORE PRODUCTION"}
       sections={sections}
-      notice="InternCheck is currently a founder-led project and is not represented as an incorporated company. Operator identity, statutory contact details and production practices must be confirmed before launch."
+      notice="Trustern is currently a founder-led project and is not represented as an incorporated company. Operator identity, statutory contact details and production practices must be confirmed before launch."
     >
       
     </PublicPage>

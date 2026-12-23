@@ -1,8 +1,8 @@
 import { publicPageMetadata } from "@/lib/seo";
 
 export const metadata = publicPageMetadata(
-  "Report an Internship Listing | InternCheck",
-  "Report suspicious, misleading, duplicate or problematic internship listings so they can be reviewed by the InternCheck team.",
+  "Report an Internship Listing | Trustern",
+  "Report suspicious, misleading, duplicate or problematic internship listings so they can be reviewed by the Trustern team.",
   "/report-listing"
 );
 
@@ -29,7 +29,7 @@ const sections = [
     "id": "section-3",
     "title": "What Happens Next",
     "content": [
-      "A report may trigger assessment under InternCheck's verification and risk process. Submission does not automatically prove wrongdoing or guarantee removal."
+      "A report may trigger assessment under Trustern's verification and risk process. Submission does not automatically prove wrongdoing or guarantee removal."
     ]
   }
 ];
@@ -42,7 +42,7 @@ export default function Page() {
       description={"Report suspicious, misleading, duplicate or otherwise problematic internship listings."}
       updated={"INDIA COMPLIANCE BASELINE \u00b7 REVIEW BEFORE PRODUCTION"}
       sections={sections}
-      notice="InternCheck is currently a founder-led project and is not represented as an incorporated company. Operator identity, statutory contact details and production practices must be confirmed before launch."
+      notice="Trustern is currently a founder-led project and is not represented as an incorporated company. Operator identity, statutory contact details and production practices must be confirmed before launch."
     >
       <div className="mb-8"><PublicForm kind="listing" /></div>
     </PublicPage>

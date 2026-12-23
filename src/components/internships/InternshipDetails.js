@@ -299,7 +299,7 @@ export default function InternshipDetails({
         </div>
         <p>
           {isEasyApply
-            ? "Your InternCheck student profile and verified skills will be submitted directly to the employer's review portal without fee redirects."
+            ? "Your Trustern student profile and verified skills will be submitted directly to the employer's review portal without fee redirects."
             : `Applications for this position are hosted on ${companyDomain || "the company's website"}.`}
         </p>
       </section>

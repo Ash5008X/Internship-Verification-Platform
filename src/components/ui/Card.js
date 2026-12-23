@@ -1,5 +1,5 @@
 /**
- * Card container component with InternCheck surface styling.
+ * Card container component with Trustern surface styling.
  */
 export default function Card({
   children,

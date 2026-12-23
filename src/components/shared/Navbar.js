@@ -257,10 +257,10 @@ const studentInitial = studentName.trim().charAt(0).toUpperCase() || "S";
 
             <div className="flex flex-col">
               <span className="font-ui font-extrabold text-base tracking-tight text-text leading-none">
-                Intern<span className="text-primary">Check</span>
+                Trust<span className="text-primary">ern</span>
               </span>
               <span className="font-ui text-[10px] text-text-muted tracking-wider uppercase hidden sm:block mt-0.5">
-                Verified Internships
+                Internships you can trust.
               </span>
             </div>
           </div>

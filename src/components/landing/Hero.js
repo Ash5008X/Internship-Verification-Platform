@@ -52,11 +52,11 @@ export default function Hero() {
           </div>
 
           <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl text-text leading-[1.12] tracking-tight">
-            Find internships worth applying to.
+            Internships you can trust.
           </h1>
 
           <p className="font-ui text-base sm:text-lg text-text-secondary max-w-xl leading-relaxed">
-            Discover opportunities, check the details, and find roles that actually match your skills.
+            Discover internships with confidence. Trustern uses intelligent verification and risk screening to help you spot suspicious listings, assess recruiter credibility, and find opportunities worth pursuing.
           </p>
 
           <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">

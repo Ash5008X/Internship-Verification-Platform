@@ -1,8 +1,8 @@
 import { publicPageMetadata } from "@/lib/seo";
 
 export const metadata = publicPageMetadata(
-  "Terms & Conditions | InternCheck",
-  "Read the terms, responsibilities and limitations that govern access to and use of the InternCheck platform.",
+  "Terms & Conditions | Trustern",
+  "Read the terms, responsibilities and limitations that govern access to and use of the Trustern platform.",
   "/terms"
 );
 
@@ -13,16 +13,16 @@ const sections = [
     "id": "section-1",
     "title": "Acceptance of Terms",
     "content": [
-      "By accessing or using InternCheck, you agree to these Terms and Conditions. They apply to visitors, students, recruiters and other users.",
+      "By accessing or using Trustern, you agree to these Terms and Conditions. They apply to visitors, students, recruiters and other users.",
       "If you do not agree, discontinue use of the platform."
     ]
   },
   {
     "id": "section-2",
-    "title": "About InternCheck",
+    "title": "About Trustern",
     "content": [
-      "InternCheck is an internship discovery and transparency platform. It provides listings, verification indicators, risk assessments, student feedback and recruitment information.",
-      "InternCheck is an information platform, not an employer or recruitment agency. It does not guarantee that an opportunity is legitimate or that a user will be selected."
+      "Trustern is an internship discovery and transparency platform. It provides listings, verification indicators, risk assessments, student feedback and recruitment information.",
+      "Trustern is an information platform, not an employer or recruitment agency. It does not guarantee that an opportunity is legitimate or that a user will be selected."
     ]
   },
   {
@@ -54,21 +54,21 @@ const sections = [
     "title": "Verification and Risk Assessment",
     "content": [
       "Automated checks, submitted information and other signals may be used to assess listings. Indicators and scores support decision-making but are not guarantees.",
-      "InternCheck may flag, restrict or remove listings under its platform policies."
+      "Trustern may flag, restrict or remove listings under its platform policies."
     ]
   },
   {
     "id": "section-7",
     "title": "Applications and Recruitment",
     "content": [
-      "Recruitment decisions, interviews, offers, compensation and internship arrangements are determined by recruiters and companies. InternCheck does not guarantee interviews, selection or employment."
+      "Recruitment decisions, interviews, offers, compensation and internship arrangements are determined by recruiters and companies. Trustern does not guarantee interviews, selection or employment."
     ]
   },
   {
     "id": "section-8",
     "title": "Feedback",
     "content": [
-      "Users must submit genuine feedback and must not publish false statements or unnecessary personal information. InternCheck may moderate content that violates platform rules or applicable law."
+      "Users must submit genuine feedback and must not publish false statements or unnecessary personal information. Trustern may moderate content that violates platform rules or applicable law."
     ]
   },
   {
@@ -82,7 +82,7 @@ const sections = [
     "id": "section-10",
     "title": "Intellectual Property",
     "content": [
-      "InternCheck's original branding, interface, software and content are protected by applicable law. Users retain responsibility for content they submit and must have rights to share it."
+      "Trustern's original branding, interface, software and content are protected by applicable law. Users retain responsibility for content they submit and must have rights to share it."
     ]
   },
   {
@@ -103,7 +103,7 @@ const sections = [
     "id": "section-13",
     "title": "Suspension and Termination",
     "content": [
-      "InternCheck may restrict accounts for policy violations or safety concerns. Users may stop using the platform and request account assistance."
+      "Trustern may restrict accounts for policy violations or safety concerns. Users may stop using the platform and request account assistance."
     ]
   },
   {
@@ -127,10 +127,10 @@ export default function Page() {
     <PublicPage
       eyebrow={"LEGAL / 001"}
       title={"Terms & Conditions"}
-      description={"The rules, responsibilities and limitations governing your use of InternCheck."}
+      description={"The rules, responsibilities and limitations governing your use of Trustern."}
       updated={"INDIA COMPLIANCE BASELINE \u00b7 REVIEW BEFORE PRODUCTION"}
       sections={sections}
-      notice="InternCheck is currently a founder-led project and is not represented as an incorporated company. Operator identity, statutory contact details and production practices must be confirmed before launch."
+      notice="Trustern is currently a founder-led project and is not represented as an incorporated company. Operator identity, statutory contact details and production practices must be confirmed before launch."
     >
       
     </PublicPage>

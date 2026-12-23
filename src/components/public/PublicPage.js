@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export default function PublicPage({ eyebrow="INTERNCHECK", title, description, updated="PLATFORM INFORMATION", sections=[], children, notice }) {
+export default function PublicPage({ eyebrow="TRUSTERN", title, description, updated="PLATFORM INFORMATION", sections=[], children, notice }) {
   return (
     <main className="min-h-screen bg-background text-text">
       <div className="pointer-events-none fixed inset-0 -z-0 overflow-hidden">
@@ -11,7 +11,7 @@ export default function PublicPage({ eyebrow="INTERNCHECK", title, description, 
       <div className="relative z-10 mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
         <div className="mb-8 flex items-center gap-2 font-mono text-[11px] text-text-muted">
           <Link href="/" className="transition hover:text-primary">HOME</Link><span>/</span>
-          <span className="text-primary">INTERNCHECK</span><span>/</span><span>{eyebrow.toUpperCase()}</span>
+          <span className="text-primary">TRUSTERN</span><span>/</span><span>{eyebrow.toUpperCase()}</span>
         </div>
         <section className="relative mb-10 overflow-hidden rounded-2xl border border-border bg-surface p-7 shadow-sm sm:p-10 lg:p-12">
           <div className="absolute right-0 top-0 h-full w-1.5 bg-primary" />
@@ -19,7 +19,7 @@ export default function PublicPage({ eyebrow="INTERNCHECK", title, description, 
             <span className="h-1.5 w-1.5 rounded-full bg-primary" />
             <span className="font-mono text-[10px] font-medium tracking-wider text-primary">{eyebrow.toUpperCase()}</span>
           </div>
-          <p className="mb-3 font-mono text-xs tracking-[0.2em] text-rose">INTERNCHECK / {eyebrow.toUpperCase()}</p>
+          <p className="mb-3 font-mono text-xs tracking-[0.2em] text-rose">TRUSTERN / {eyebrow.toUpperCase()}</p>
           <h1 className="font-display text-4xl tracking-tight text-text sm:text-5xl lg:text-6xl">{title}</h1>
           <p className="mt-5 max-w-2xl text-sm leading-7 text-text-secondary sm:text-base">{description}</p>
           <div className="mt-8 flex flex-wrap items-center gap-4 border-t border-border pt-6">
@@ -42,7 +42,7 @@ export default function PublicPage({ eyebrow="INTERNCHECK", title, description, 
             </div>
           </aside>
           <article className="min-w-0 rounded-2xl border border-border bg-surface p-6 shadow-sm sm:p-9 lg:p-10">
-            <div className="mb-8 border-b border-border pb-6"><p className="font-mono text-[10px] tracking-[0.2em] text-rose">INTERNCHECK / {eyebrow.toUpperCase()}</p><h2 className="mt-3 font-display text-2xl text-text sm:text-3xl">Everything you need to know.</h2><p className="mt-3 text-sm leading-7 text-text-secondary">{description}</p></div>
+            <div className="mb-8 border-b border-border pb-6"><p className="font-mono text-[10px] tracking-[0.2em] text-rose">TRUSTERN / {eyebrow.toUpperCase()}</p><h2 className="mt-3 font-display text-2xl text-text sm:text-3xl">Everything you need to know.</h2><p className="mt-3 text-sm leading-7 text-text-secondary">{description}</p></div>
             {children}
             <div className="space-y-9">
               {sections.map((s,i)=><section key={s.id} id={s.id} className="scroll-mt-10 border-b border-border pb-8 last:border-0 last:pb-0">
@@ -51,7 +51,7 @@ export default function PublicPage({ eyebrow="INTERNCHECK", title, description, 
                 {s.bullets && <ul className="mt-4 space-y-3">{s.bullets.map((b,j)=><li key={j} className="flex items-start gap-3 text-sm leading-6 text-text-secondary"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-rose"/>{b}</li>)}</ul>}
               </section>)}
             </div>
-            <div className="mt-10 rounded-xl border border-primary/15 bg-rose-soft/30 p-5"><p className="font-ui text-sm font-bold text-text">Thank you for being part of InternCheck.</p><p className="mt-2 text-xs leading-6 text-text-secondary">We believe better information leads to better career decisions. Help us maintain a transparent and respectful internship community.</p></div>
+            <div className="mt-10 rounded-xl border border-primary/15 bg-rose-soft/30 p-5"><p className="font-ui text-sm font-bold text-text">Thank you for being part of Trustern.</p><p className="mt-2 text-xs leading-6 text-text-secondary">We believe better information leads to better career decisions. Help us maintain a transparent and respectful internship community.</p></div>
           </article>
         </div>
         <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-surface px-5 py-4">

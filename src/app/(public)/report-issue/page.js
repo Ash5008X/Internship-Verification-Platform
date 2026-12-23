@@ -1,8 +1,8 @@
 import { publicPageMetadata } from "@/lib/seo";
 
 export const metadata = publicPageMetadata(
-  "Report a Platform Issue | InternCheck",
-  "Report a broken feature, unexpected behaviour, accessibility issue or security concern to help improve InternCheck.",
+  "Report a Platform Issue | Trustern",
+  "Report a broken feature, unexpected behaviour, accessibility issue or security concern to help improve Trustern.",
   "/report-issue"
 );
 
@@ -42,7 +42,7 @@ export default function Page() {
       description={"Tell us about a broken feature, unexpected behaviour, accessibility problem or security concern."}
       updated={"INDIA COMPLIANCE BASELINE \u00b7 REVIEW BEFORE PRODUCTION"}
       sections={sections}
-      notice="InternCheck is currently a founder-led project and is not represented as an incorporated company. Operator identity, statutory contact details and production practices must be confirmed before launch."
+      notice="Trustern is currently a founder-led project and is not represented as an incorporated company. Operator identity, statutory contact details and production practices must be confirmed before launch."
     >
       <div className="mb-8"><PublicForm kind="issue" /></div>
     </PublicPage>

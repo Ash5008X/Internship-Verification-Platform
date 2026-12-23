@@ -42,7 +42,7 @@ export async function sendPendingReviewEmail({
     });
 
     return transporter.sendMail({
-        from: { name: "InternCheck", address: sender },
+        from: { name: "Trustern", address: sender },
         to: email,
         subject: `Action required: ${internshipTitle || "Internship"} is pending`,
         text: `Hello ${recruiterName || "Recruiter"},
@@ -64,11 +64,11 @@ ${unresolvedChecks.map((check) => `- ${check.checkType}: ${check.status}${check.
 
 Correct the listing in your recruiter dashboard and resubmit it for automated assessment. You may instead withdraw it or create a new listing. It remains unpublished while pending.
 
-InternCheck Team`,
+Trustern Team`,
         html: `
         <div style="padding:28px;background:#f7f3f5;font-family:Arial;color:#30252a">
           <div style="max-width:640px;margin:auto;padding:30px;background:white;border-radius:16px">
-            <h2 style="color:#812044">InternCheck</h2>
+            <h2 style="color:#812044">Trustern</h2>
             <h2>Your internship listing is pending</h2>
             <p>Hello ${safeName},</p>
             <p>The automated assessment for <strong>${safeTitle}</strong> requires additional attention. It is not visible to students while pending.</p>
@@ -87,7 +87,7 @@ InternCheck Team`,
             </ol>
             <p>The listing remains unpublished until approved.</p>
             <hr style="border:0;border-top:1px solid #eee"/>
-            <p style="font-size:12px;color:#888">InternCheck · Verified Internships</p>
+            <p style="font-size:12px;color:#888">Trustern · Internships you can trust</p>
           </div>
         </div>`,
     });

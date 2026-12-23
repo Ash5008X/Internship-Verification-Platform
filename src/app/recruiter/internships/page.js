@@ -1694,7 +1694,7 @@ export default function RecruiterInternshipsPage() {
                                         options={[
                                             {
                                                 value: "internal",
-                                                label: "Apply through InternCheck",
+                                                label: "Apply through Trustern",
                                             },
                                             {
                                                 value: "external",

@@ -33,20 +33,20 @@ export async function sendEventNotificationEmail({
     });
 
     return transporter.sendMail({
-        from: { name: "InternCheck", address: sender },
+        from: { name: "Trustern", address: sender },
         to,
         subject: subject || title,
-        text: `Hello ${recipientName || "there"},\n\n${message}${safeUrl ? `\n\nView details: ${safeUrl}` : ""}\n\nInternCheck Team`,
+        text: `Hello ${recipientName || "there"},\n\n${message}${safeUrl ? `\n\nView details: ${safeUrl}` : ""}\n\nTrustern Team`,
         html: `
           <div style="padding:28px;background:#f7f3f5;font-family:Arial,sans-serif;color:#30252a">
             <div style="max-width:600px;margin:auto;padding:30px;background:#fff;border-radius:16px">
-              <h2 style="color:#812044">InternCheck</h2>
+              <h2 style="color:#812044">Trustern</h2>
               <p>Hello ${safeName},</p>
               <h2>${safeTitle}</h2>
               <p style="line-height:1.7;white-space:pre-line">${safeMessage}</p>
               ${safeUrl ? `<p><a href="${escapeHtml(safeUrl)}" style="display:inline-block;padding:12px 18px;background:#812044;color:#fff;text-decoration:none;border-radius:8px">View details</a></p>` : ""}
               <hr style="border:0;border-top:1px solid #eee;margin:24px 0"/>
-              <p style="font-size:12px;color:#888">InternCheck · Verified Internships</p>
+              <p style="font-size:12px;color:#888">Trustern · Internships you can trust</p>
             </div>
           </div>`,
     });

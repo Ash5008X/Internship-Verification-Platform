@@ -113,7 +113,7 @@ export default function RecruiterSettingsPage() {
 
           <Toggle
             label="Browser Notifications"
-            description="Receive notifications while using InternCheck in your browser."
+            description="Receive notifications while using Trustern in your browser."
             checked={settings.browserNotifications}
             onChange={(value) =>
               updateSetting("browserNotifications", value)

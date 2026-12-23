@@ -1,8 +1,8 @@
 import { publicPageMetadata } from "@/lib/seo";
 
 export const metadata = publicPageMetadata(
-  "Privacy Policy | InternCheck",
-  "Understand what personal information InternCheck collects, how it is used and stored, and how privacy-related requests are handled.",
+  "Privacy Policy | Trustern",
+  "Understand what personal information Trustern collects, how it is used and stored, and how privacy-related requests are handled.",
   "/privacy"
 );
 
@@ -27,7 +27,7 @@ const sections = [
     "id": "section-3",
     "title": "Legal Basis and Notices",
     "content": [
-      "InternCheck will identify the applicable basis for processing and provide clear notices at or before collection. Where consent is relied upon, the platform will record and support withdrawal of consent."
+      "Trustern will identify the applicable basis for processing and provide clear notices at or before collection. Where consent is relied upon, the platform will record and support withdrawal of consent."
     ]
   },
   {
@@ -55,7 +55,7 @@ const sections = [
     "id": "section-7",
     "title": "Security",
     "content": [
-      "InternCheck will use reasonable technical and organisational safeguards, including access restrictions, secure authentication, protected file access, backups and incident response."
+      "Trustern will use reasonable technical and organisational safeguards, including access restrictions, secure authentication, protected file access, backups and incident response."
     ]
   },
   {
@@ -86,10 +86,10 @@ export default function Page() {
     <PublicPage
       eyebrow={"LEGAL / 002"}
       title={"Privacy Policy"}
-      description={"How InternCheck collects, uses, stores and protects personal information."}
+      description={"How Trustern collects, uses, stores and protects personal information."}
       updated={"INDIA COMPLIANCE BASELINE \u00b7 REVIEW BEFORE PRODUCTION"}
       sections={sections}
-      notice="InternCheck is currently a founder-led project and is not represented as an incorporated company. Operator identity, statutory contact details and production practices must be confirmed before launch."
+      notice="Trustern is currently a founder-led project and is not represented as an incorporated company. Operator identity, statutory contact details and production practices must be confirmed before launch."
     >
       
     </PublicPage>
