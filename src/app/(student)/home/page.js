@@ -4,6 +4,106 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 
+const STOP_WORDS = new Set([
+  "a", "an", "and", "are", "as", "at", "be", "by", "for", "from",
+  "in", "into", "is", "it", "of", "on", "or", "the", "to", "with",
+  "you", "your", "we", "will", "our", "this", "that", "their", "they",
+  "experience", "work", "working", "internship", "intern", "role",
+  "candidate", "team", "company", "looking", "must", "should",
+]);
+
+function tokenize(value) {
+  return String(value || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9+#. ]/g, " ")
+    .split(/\s+/)
+    .map((token) => token.trim())
+    .filter((token) => token.length > 1 && !STOP_WORDS.has(token));
+}
+
+function termFrequency(tokens) {
+  const counts = new Map();
+  for (const token of tokens) counts.set(token, (counts.get(token) || 0) + 1);
+  const total = tokens.length || 1;
+  return new Map([...counts.entries()].map(([token, count]) => [token, count / total]));
+}
+
+function cosineSimilarity(vectorA, vectorB) {
+  let dotProduct = 0;
+  let magnitudeA = 0;
+  let magnitudeB = 0;
+
+  for (const value of vectorA.values()) magnitudeA += value * value;
+  for (const value of vectorB.values()) magnitudeB += value * value;
+  for (const [token, value] of vectorA.entries()) {
+    dotProduct += value * (vectorB.get(token) || 0);
+  }
+
+  const denominator = Math.sqrt(magnitudeA) * Math.sqrt(magnitudeB);
+  return denominator ? dotProduct / denominator : 0;
+}
+
+function recommendInternships(internships, profile) {
+  const profileText = [
+    ...(Array.isArray(profile?.skills) ? profile.skills : []),
+    profile?.degree,
+    profile?.bio,
+  ].filter(Boolean).join(" ");
+  const profileTokens = tokenize(profileText);
+
+  if (!profileTokens.length) {
+    return [...internships]
+      .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
+      .slice(0, 6)
+      .map((internship) => ({ ...internship, matchScore: null }));
+  }
+
+  const documents = internships.map((internship) =>
+    tokenize([
+      internship.title,
+      internship.category,
+      internship.description,
+      ...(internship.requiredSkills || []),
+      ...(internship.preferredSkills || []),
+      internship.eligibility?.otherRequirements,
+    ].filter(Boolean).join(" "))
+  );
+
+  const documentFrequency = new Map();
+  for (const tokens of [...documents, profileTokens]) {
+    for (const token of new Set(tokens)) {
+      documentFrequency.set(token, (documentFrequency.get(token) || 0) + 1);
+    }
+  }
+
+  const totalDocuments = documents.length + 1;
+  const idf = (token) =>
+    Math.log(1 + totalDocuments / (1 + (documentFrequency.get(token) || 0)));
+
+  const toTfidf = (tokens) => {
+    const tf = termFrequency(tokens);
+    return new Map([...tf.entries()].map(([token, frequency]) => [
+      token,
+      frequency * idf(token),
+    ]));
+  };
+
+  const profileVector = toTfidf(profileTokens);
+  return internships
+    .map((internship, index) => ({
+      ...internship,
+      matchScore: Math.round(
+        cosineSimilarity(profileVector, toTfidf(documents[index])) * 100
+      ),
+    }))
+    .sort((a, b) => {
+      const scoreDifference = (b.matchScore || 0) - (a.matchScore || 0);
+      if (scoreDifference) return scoreDifference;
+      return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
+    })
+    .slice(0, 6);
+}
+
 const formatDate = (value) => {
   if (!value) return "Recently";
 
@@ -123,6 +223,12 @@ function InternshipCard({ internship, onApply, applyingId }) {
           <p className="mt-1 text-xs text-text-muted">
             {getLocation(internship)}
           </p>
+
+          {typeof internship.matchScore === "number" && internship.matchScore > 0 && (
+            <span className="mt-2 inline-flex rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold text-emerald-700">
+              {internship.matchScore}% profile match
+            </span>
+          )}
         </div>
       </div>
 
@@ -267,7 +373,7 @@ export default function StudentDashboardPage() {
     try {
       const endpoints = [
         "/api/auth/me",
-        "/api/internships?page=1&limit=6&sort=newest",
+        "/api/internships?page=1&limit=100&sort=newest",
         "/api/applications",
         "/api/bookmarks",
         "/api/notifications",
@@ -357,6 +463,11 @@ export default function StudentDashboardPage() {
   const recentApplications = useMemo(
     () => applications.slice(0, 4),
     [applications]
+  );
+
+  const recommendedInternships = useMemo(
+    () => recommendInternships(internships, student?.profile),
+    [internships, student?.profile]
   );
 
   const latestNotification = useMemo(() => {
@@ -610,11 +721,11 @@ export default function StudentDashboardPage() {
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
                 <h2 className="font-display text-xl font-bold text-text">
-                  Latest opportunities
+                  Recommended for you
                 </h2>
 
                 <p className="mt-1 text-sm text-text-secondary">
-                  Recently published active internships.
+                  Internships ranked by how closely their skills and requirements match your profile.
                 </p>
               </div>
 
@@ -626,24 +737,34 @@ export default function StudentDashboardPage() {
               </Link>
             </div>
 
-            {internships.length === 0 ? (
+            {recommendedInternships.length === 0 ? (
               <EmptyState
                 title="No active internships available"
-                description="There are no active opportunities to display right now. Check back later for new listings."
+                description="There are no active opportunities to recommend right now. Check back later for new listings."
                 href="/internships"
                 action="Browse internships"
               />
             ) : (
-              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                {internships.slice(0, 6).map((internship) => (
-                  <InternshipCard
-                    key={internship._id}
-                    internship={internship}
-                    onApply={handleApply}
-                    applyingId={applyingId}
-                  />
-                ))}
-              </div>
+              <>
+                {!student?.profile?.skills?.length && (
+                  <p className="rounded-xl border border-primary/15 bg-rose-soft/40 px-4 py-3 text-xs leading-5 text-text-secondary">
+                    Add skills to your profile to get more relevant recommendations. For now, the latest active internships are shown.
+                    <Link href="/profile" className="ml-1 font-semibold text-primary hover:underline">
+                      Update profile
+                    </Link>
+                  </p>
+                )}
+                <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                  {recommendedInternships.map((internship) => (
+                    <InternshipCard
+                      key={internship._id}
+                      internship={internship}
+                      onApply={handleApply}
+                      applyingId={applyingId}
+                    />
+                  ))}
+                </div>
+              </>
             )}
           </div>
 
